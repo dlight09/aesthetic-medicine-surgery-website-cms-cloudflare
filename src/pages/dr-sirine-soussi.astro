@@ -120,37 +120,7 @@ const philosophyCards = [
               trop, ni insuffisant. Cette méticulosité, je l'ai depuis l'enfance. Elle n'est pas une contrainte, c'est ce qui me définit et
               ce qui, je crois, fait la différence dans mon travail.
             </p>
-            <div class="border-t border-ink/12 pt-8">
-              <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-copper-deep">Ma vision de la chirurgie esthétique</h3>
-              <div class="mt-6 space-y-5">
-                <p>
-                  La chirurgie esthétique ne se résume pas à transformer une apparence. Elle peut surtout permettre de retrouver une image
-                  de soi plus harmonieuse et une meilleure confiance en soi. Lorsqu’un complexe devient une source de souffrance, corriger
-                  ce qui nous gêne peut parfois contribuer à une véritable réconciliation avec son corps.
-                </p>
-                <p>
-                  En tant que femme chirurgienne, j’accorde une attention particulière à la perception féminine de la beauté, tout en
-                  restant attentive à l’équilibre et aux attentes propres à chaque patient. Ma formation et mon expérience m’ont également
-                  permis de développer une approche inspirée de la « French touch », où se conjuguent élégance, modernité, subtilité et
-                  recherche du naturel.
-                </p>
-                <p>
-                  La chirurgie constitue une étape importante qui doit s’inscrire dans une démarche plus globale, prenant en compte la
-                  préparation physique et psychologique, l’hygiène de vie ainsi que la qualité de la récupération postopératoire.
-                </p>
-                <p>
-                  Mon rôle de chirurgienne ne se limite donc pas au geste réalisé au bloc opératoire. Il commence bien en amont, par
-                  l’écoute, l’analyse et la définition d’un projet cohérent, et se poursuit tout au long de la convalescence. J’accorde une
-                  importance particulière à cet accompagnement : informer avec transparence, préparer, rassurer lorsque cela est
-                  nécessaire, mais aussi savoir conseiller, temporiser ou parfois refuser une intervention lorsque je considère qu’elle
-                  n’est pas dans l’intérêt du patient.
-                </p>
-                <p>
-                  Pour moi, la qualité d’une prise en charge repose autant sur la précision du geste chirurgical que sur la relation de
-                  confiance qui se construit avant, pendant et après l’intervention.
-                </p>
-              </div>
-            </div>
+
           </div>
         </div>
 
@@ -162,6 +132,48 @@ const philosophyCards = [
               <p class="mt-4 text-sm leading-7 text-ink/72 sm:text-base">{item.text}</p>
             </article>
           ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-paper text-ink" aria-labelledby="vision-title">
+      <div class="grid lg:grid-cols-[0.85fr_1.15fr]">
+        <div class="relative min-h-[22rem]">
+          <img src="/images/doctor/dr-sirine-soussi-profile.webp" alt="Dr Sirine Soussi" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-center" />
+        </div>
+        <div class="px-6 py-12 sm:px-12 lg:px-16 lg:py-16">
+          <h2 id="vision-title" class="font-display text-4xl leading-tight tracking-tight sm:text-5xl">Ma vision de la chirurgie esthétique</h2>
+          <div class="mt-8 max-w-3xl space-y-5 text-base leading-8 text-ink/80 sm:text-lg">
+            <p>La chirurgie esthétique ne se résume pas à transformer une apparence. Elle peut surtout permettre de retrouver une image
+                  de soi plus harmonieuse et une meilleure confiance en soi. Lorsqu’un complexe devient une source de souffrance, corriger
+                  ce qui nous gêne peut parfois contribuer à une véritable réconciliation avec son corps.</p>
+            <p>En tant que femme chirurgienne, j’accorde une attention particulière à la perception féminine de la beauté, tout en
+                  restant attentive à l’équilibre et aux attentes propres à chaque patient. Ma formation et mon expérience m’ont également
+                  permis de développer une approche inspirée de la « French touch », où se conjuguent élégance, modernité, subtilité et
+                  recherche du naturel.</p>
+            <div class="flex justify-end pt-4"><a href="/contact" class="btn btn-pill btn-lg btn-primary">Prendre rendez-vous</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="relative isolate overflow-hidden bg-gradient-to-r from-[#cfc5bc] via-[#dfd8d1] to-[#c9bbb2] px-6 py-8 text-center font-display text-lg leading-relaxed text-ink sm:text-xl">
+        <img src="/images/about/cabinet-dr-sirine-soussi.webp" alt="" aria-hidden="true" loading="lazy" class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-15 blur-sm mix-blend-luminosity" />
+        <span aria-hidden="true" class="mx-auto mb-5 block h-px w-14 bg-copper-deep/60"></span>
+        <p class="mx-auto max-w-6xl">La chirurgie constitue une étape importante qui doit s’inscrire dans une démarche plus globale,<br class="hidden lg:block" /> prenant en compte la préparation physique et psychologique, l’hygiène de vie ainsi que la qualité de la récupération postopératoire.</p>
+      </div>
+      <div class="grid lg:grid-cols-[1.15fr_0.85fr]">
+        <div class="px-6 py-12 sm:px-12 lg:px-16 lg:py-16">
+          <div class="max-w-3xl space-y-5 text-base leading-8 text-ink/80 sm:text-lg">
+            <p>Mon rôle de chirurgienne ne se limite donc pas au geste réalisé au bloc opératoire. Il commence bien en amont, par
+                  l’écoute, l’analyse et la définition d’un projet cohérent, et se poursuit tout au long de la convalescence. J’accorde une
+                  importance particulière à cet accompagnement : informer avec transparence, préparer, rassurer lorsque cela est
+                  nécessaire, mais aussi savoir conseiller, temporiser ou parfois refuser une intervention lorsque je considère qu’elle
+                  n’est pas dans l’intérêt du patient.</p>
+            <p>Pour moi, la qualité d’une prise en charge repose autant sur la précision du geste chirurgical que sur la relation de
+                  confiance qui se construit avant, pendant et après l’intervention.</p>
+          </div>
+        </div>
+        <div class="min-h-[22rem] lg:min-h-full">
+          <img src="/images/rendez-vous-dr-sirine-soussi.webp" alt="Dr Sirine Soussi dans son cabinet" loading="lazy" class="h-full min-h-[22rem] w-full object-cover object-center" />
         </div>
       </div>
     </section>
@@ -194,7 +206,7 @@ const philosophyCards = [
                 Diplômée de la Faculté de Médecine de Tunis avec le titre de Docteur en Médecine, j'ai intégré dès 2012 la spécialité
                 de chirurgie plastique et chirurgie de la main par concours de résidanat. Ces années de résidanat dans les hôpitaux
                 universitaires de Tunis ont posé les bases solides de ma pratique - une formation exigeante, qui conjuguait chirurgie
-                reconstructrice, chirurgie esthétique et chirurgie de la main.
+                plastique, reconstructrice, esthétique et chirurgie de la main.
               </p>
             </div>
             <div>
