@@ -42,9 +42,9 @@ const metrics = [
 
 const procedureMosaic = [
   {
-    title: 'Mommy Makeover',
-    href: '/interventions',
-    image: { src: '/images/interventions/mommy-makeover.webp', width: 384, height: 380 },
+    title: "Chirurgie de l'abdomen",
+    href: '/interventions/silhouette/abdominoplastie',
+    image: { src: '/images/interventions/abdomen.webp', width: 900, height: 884 },
     layout: 'xl:col-start-1 xl:row-start-1',
   },
   {
@@ -54,10 +54,10 @@ const procedureMosaic = [
     layout: 'xl:col-start-2 xl:row-start-1',
   },
   {
-    title: "Chirurgie de l'abdomen",
-    href: '/interventions/silhouette/abdominoplastie',
-    image: { src: '/images/interventions/abdomen.webp', width: 900, height: 884 },
-    layout: 'md:col-span-2 xl:col-start-3 xl:row-start-1',
+    title: 'Mommy Makeover',
+    href: '/interventions',
+    image: { src: '/images/interventions/mommy-makeover.webp', width: 384, height: 380 },
+    layout: 'md:col-span-2 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:aspect-auto',
   },
   {
     title: 'Rhinoplastie',
@@ -274,7 +274,7 @@ const internationalPatientSteps = [
         ))}
         <a
           href="/interventions"
-          class="procedure-all reveal group relative isolate flex min-h-[28rem] overflow-hidden bg-ink p-8 text-paper card-focus sm:p-12 md:col-span-2 md:min-h-[32rem] xl:col-start-3 xl:row-start-2 xl:min-h-0"
+          class="procedure-all reveal group relative isolate flex min-h-[28rem] overflow-hidden bg-ink p-8 text-paper card-focus sm:p-12 md:col-span-2 md:min-h-[32rem] xl:col-span-4 xl:col-start-1 xl:row-start-3 xl:min-h-0"
           data-reveal
         >
           <BrandMark
@@ -284,7 +284,7 @@ const internationalPatientSteps = [
           <div class="flex w-full flex-col">
             <p class="text-sm font-semibold uppercase tracking-[0.2em] text-sand sm:text-sm">Toutes les spécialités</p>
             <div class="my-auto py-12">
-              <h3 class="max-w-[11ch] font-display text-5xl leading-[0.98] tracking-tight text-paper sm:text-6xl">
+              <h3 class="font-display text-4xl leading-[0.98] tracking-tight text-paper sm:text-6xl xl:whitespace-nowrap">
                 Découvrez toutes les interventions
               </h3>
               <span class="mt-8 inline-flex items-center gap-4 border-b border-paper/55 pb-1 text-sm font-semibold text-paper transition group-hover:border-paper">
