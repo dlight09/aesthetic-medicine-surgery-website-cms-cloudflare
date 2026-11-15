@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { randomUUID } from 'node:crypto';
 import { getBookingMediaBucket, getSupabaseAdmin } from '@/lib/cms/supabase';
 import { interventionCategoryKeys } from '@/lib/interventions';
+import { sendBookingNotification } from '@/lib/booking-notification';
 
 const allowedTypes = new Map([
   ['image/jpeg', 'jpg'],
@@ -89,10 +90,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!validPhotos) return new Response('Les photos doivent être au format JPG, PNG ou WebP et ne pas dépasser 3 Mo.', { status: 400 });
 
   if (import.meta.env.VERCEL_ENV === 'preview' || import.meta.env.BLOG_PREVIEW_SERIES_2 === 'true') {
-    return new Response(JSON.stringify({ uploads: [], preview: true }), {
-      status: 201,
-      headers: { 'content-type': 'application/json' },
-    });
+    return new Response('Les demandes ne sont pas enregistrées dans cet environnement de prévisualisation.', { status: 503 });
   }
 
   const supabase = getSupabaseAdmin();
@@ -118,6 +116,14 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (bookingError || !booking) return new Response('La demande n’a pas pu être enregistrée.', { status: 500 });
 
+  // A saved request must remain available in the CMS even if email delivery fails.
+  // Never log patient data or provider response bodies.
+  try {
+    await sendBookingNotification();
+  } catch {
+    console.error('Booking notification failed; check the email configuration and provider logs.');
+  }
+
   const uploads = await Promise.all(photos.map(async (photo: Photo) => {
     const path = `requests/${booking.id}/${randomUUID()}.${allowedTypes.get(photo.type)}`;
     const { data, error } = await supabase.storage.from(getBookingMediaBucket()).createSignedUploadUrl(path, { upsert: false });
@@ -126,14 +132,13 @@ export const POST: APIRoute = async ({ request }) => {
   })).catch(() => null);
 
   if (!uploads) {
-    await supabase.from('booking_requests').delete().eq('id', booking.id);
-    return new Response('Les liens d’envoi des photos n’ont pas pu être créés.', { status: 500 });
+    return new Response('Votre demande est enregistrée, mais les photos n’ont pas pu être envoyées. Veuillez contacter le cabinet sans renvoyer le formulaire.', { status: 500 });
   }
 
   const paths = uploads.map((upload) => upload.path);
   if (paths.length) {
     const { error } = await supabase.from('booking_requests').update({ photo_paths: paths }).eq('id', booking.id);
-    if (error) return new Response('La demande n’a pas pu être finalisée.', { status: 500 });
+    if (error) return new Response('Votre demande est enregistrée, mais les photos n’ont pas pu être associées. Veuillez contacter le cabinet sans renvoyer le formulaire.', { status: 500 });
   }
 
   return new Response(JSON.stringify({ uploads }), {

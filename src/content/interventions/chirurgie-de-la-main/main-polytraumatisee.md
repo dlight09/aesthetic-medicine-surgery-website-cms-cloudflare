@@ -8,10 +8,10 @@ order: 2
 
 ## PRINCIPES DE PRISE EN CHARGE
 
-- Stabilisation osseuse en premier — broches, mini-plaques ou fixateur externe
-- Réparation des tendons fléchisseurs et extenseurs — sutures selon les zones de Verdan
-- Réparation nerveuse — neuroraphie directe ou greffe nerveuse selon le délai et le mécanisme
-- Couverture cutanée — fermeture directe, greffe ou lambeau selon l'étendue de la perte
+- Stabilisation osseuse en premier - broches, mini-plaques ou fixateur externe
+- Réparation des tendons fléchisseurs et extenseurs - sutures selon les zones de Verdan
+- Réparation nerveuse - neuroraphie directe ou greffe nerveuse selon le délai et le mécanisme
+- Couverture cutanée - fermeture directe, greffe ou lambeau selon l'étendue de la perte
 - Rééducation précoce et intensive dès la cicatrisation osseuse
 
 Le pronostic fonctionnel d'une main polytraumatisée dépend de la rapidité de la prise en charge, de la qualité de la réparation primaire et de l'intensité de la rééducation post-opératoire. Une prise en charge dans les 6 à 8 heures post-traumatiques donne les meilleurs résultats.

@@ -1,5 +1,6 @@
 ---
 import CmsLayout from '@/layouts/CmsLayout.astro';
+import CoverPhotoEditor from '@/components/cms/CoverPhotoEditor.astro';
 import { getCmsInterventionBySlug } from '@/lib/cms/interventions';
 import { coerceSeoTemplateV2Data, defaultSeoTemplateData } from '@/lib/cms/interventionSeoTemplate';
 
@@ -62,9 +63,11 @@ function getSection(key: string) {
 
       {item.template_kind === 'legacy_blocks' ? (
         <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Cette intervention utilise l’ancien format. Son contenu existant sera conservé; seuls le titre et le statut sont modifiés ici.
+          Cette intervention utilise l’ancien format. Son contenu existant sera conservé; seuls le titre, la photo et le statut sont modifiés ici.
         </div>
       ) : null}
+
+      <CoverPhotoEditor purpose="interventions" src={item.hero_image_src ?? seoData.hero.imageSrc ?? ''} alt={item.hero_image_alt ?? item.title} />
 
       <details id="sec-general" data-accordion open class="rounded-2xl border border-ink/10 bg-paper">
         <summary class="cursor-pointer px-4 py-3 font-semibold">General</summary>
@@ -221,7 +224,7 @@ function getSection(key: string) {
         categoryLabel: '',
         h1: String(formData.get('seo_h1') ?? '').trim() || title,
         intro: String(formData.get('seo_intro') ?? '').trim(),
-        hero: { imageSrc: '', imageAlt: '' },
+        hero: { imageSrc: String(formData.get('cover_image_url') ?? '').trim(), imageAlt: title },
         quickFacts: [0, 1, 2, 3].map((idx) => ({ value: String(formData.get(`qf_value_${idx}`) ?? '').trim(), label: fixedQuickFactLabels[idx] })),
         sections: sectionKeys.map((key) => {
           const noteText = String(formData.get(`section_callout_text_${key}`) ?? '').trim();
@@ -250,6 +253,10 @@ function getSection(key: string) {
         status: intent === 'publish' ? 'publie' : String(formData.get('status') ?? 'brouillon'),
         expected_updated_at: form.dataset.updatedAt,
       };
+      if (formData.get('cover_image_changed') === 'true') {
+        payload.hero_image_src = String(formData.get('cover_image_url') ?? '').trim();
+        payload.hero_image_alt = title;
+      }
       if (payload.template_kind !== 'legacy_blocks') payload.seo_page_data = seo_page_data;
       try {
         const slug = form.dataset.slug || '';

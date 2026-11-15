@@ -56,6 +56,11 @@ const seoPageData = coerceSeoTemplateV2Data(seoPageDataRaw, {
   hero_image_alt: dbItem?.hero_image_alt ?? null,
 });
 
+if (seoPageData && dbItem?.hero_image_src?.includes('/storage/v1/object/public/')) {
+  seoPageData.hero.imageSrc = dbItem.hero_image_src;
+  seoPageData.hero.imageAlt = dbItem.hero_image_alt || dbItem.title;
+}
+
 if (!dbItem && !entry && !seoPageData) {
   return Astro.redirect(`/interventions/${category}`);
 }
@@ -67,7 +72,7 @@ const description = seoPageData
   ? dbItem?.seo_description || dbItem?.description || seoPageData.intro
   : entry?.data.description || dbItem?.seo_description || dbItem?.description;
 const pageTitle = seoPageData?.h1 || entry?.data.title || dbItem?.title;
-const categoryThumb = interventionCategories.find((c) => c.key === category)?.thumbnailSrc;
+const categoryThumb = (dbItem?.hero_image_src?.includes('/storage/v1/object/public/') ? dbItem.hero_image_src : null) ?? interventionCategories.find((c) => c.key === category)?.thumbnailSrc;
 
 const hasBlocks = Array.isArray(dbItem?.content_blocks) && (dbItem?.content_blocks?.length ?? 0) > 0;
 const contentHtml = dbItem && !hasBlocks ? renderMarkdown(dbItem.body_md) : null;

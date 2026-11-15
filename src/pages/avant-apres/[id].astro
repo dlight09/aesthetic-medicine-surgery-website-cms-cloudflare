@@ -74,7 +74,7 @@ if (item.patient_context?.revision_case) patientChips.push('Reprise');
 if (item.patient_context?.pregnancies_count) patientChips.push(`${item.patient_context.pregnancies_count} grossesse(s)`);
 ---
 
-<BaseLayout title={pageTitle} description="Avant/après avec consentement. Les résultats varient selon chaque patient.">
+<BaseLayout title={pageTitle} description="Avant/après. Les résultats varient selon chaque patient.">
   <section class="mx-auto max-w-5xl px-4 py-14 sm:py-16">
     <a href="/avant-apres" class="link text-sm">← Retour aux résultats</a>
     <div class="mt-10 max-w-3xl">
@@ -130,7 +130,7 @@ if (item.patient_context?.pregnancies_count) patientChips.push(`${item.patient_c
     ) : null}
 
     <div class="mt-10 rounded-3xl border border-ink/10 bg-mist p-6 text-sm text-ink/75">
-      Les résultats varient selon chaque patient. Toute publication se fait avec consentement.
+      Les résultats varient selon chaque patient.
     </div>
   </section>
 </BaseLayout>

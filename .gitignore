@@ -50,3 +50,4 @@ public/images/doctor/IMG_9700.jpg
 public/images/doctor/dr-sirine-soussi-home.webp
 public/images/international-patients-background.png
 public/images/blog/*.png
+.env*

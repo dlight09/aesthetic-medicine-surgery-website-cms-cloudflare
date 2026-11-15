@@ -115,12 +115,6 @@ export const PUT: APIRoute = async (context) => {
 
   const existing = await getCmsAvantApresCase(id);
   if (!existing) return new Response('Not found', { status: 404 });
-  const willPublish = (payload.status ?? existing.status) === 'publie';
-  const hasConsent = payload.consent ?? existing.consent;
-  if (willPublish && !hasConsent) {
-    return new Response('Consent is required before publication', { status: 422 });
-  }
-
   const updated = await updateAvantApresCase(id, payload);
   return new Response(JSON.stringify(updated), {
     status: 200,

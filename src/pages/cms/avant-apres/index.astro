@@ -179,14 +179,6 @@ const interventionOptionsByCategory = new Map(
             <option value="brouillon">Brouillon</option>
           </select>
         </label>
-        <label class="grid gap-2 text-sm">
-          <span class="font-semibold text-ink/70">Consentement</span>
-          <select id="aa-consent" class="cms-select">
-            <option value="">Tous</option>
-            <option value="true">Consent OK</option>
-            <option value="false">Sans consentement</option>
-          </select>
-        </label>
       </div>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink/60">
         <div id="aa-count">-</div>
@@ -228,8 +220,8 @@ const interventionOptionsByCategory = new Map(
                     </a>
                   </div>
 
-                  <div class="mt-4 space-y-3">
-                    {intervention.cases.map((item) => (
+                  <div class="mt-4 space-y-3" data-case-list>
+                    {intervention.cases.map((item, caseIndex) => (
                       <div
                         class="cms-row flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink/10 bg-paper px-4 py-3 text-sm"
                         data-row
@@ -244,6 +236,7 @@ const interventionOptionsByCategory = new Map(
                         data-case-number={item.case_number ?? ''}
                       >
                         <div class="flex items-center gap-3">
+                          <span data-case-drag class="cursor-grab select-none touch-none rounded-lg px-2 py-2 text-ink/50 active:cursor-grabbing" title="Glisser pour déplacer le cas" aria-label="Glisser pour déplacer le cas">⋮⋮</span>
                           <div class="flex gap-2">
                             <img src={item.beforeUrl} alt={isComparisonCase(item) ? 'Avant et après' : 'Avant'} class="h-10 w-14 rounded-lg object-cover" />
                             {!isComparisonCase(item) && (
@@ -251,7 +244,7 @@ const interventionOptionsByCategory = new Map(
                             )}
                           </div>
                           <div>
-                            <div class="font-semibold text-ink/90">{formatCaseNumber(item.case_number)}</div>
+                            <div data-case-label class="font-semibold text-ink/90">{formatCaseNumber(item.case_number)}</div>
                             <div class="text-xs text-ink/60">MAJ: {formatDate(item.updated_at)}</div>
                             <div class="text-xs text-ink/50">
                               {item.media_sets?.length ?? 0} vue(s) • {item.procedures?.length ?? 0} acte(s)
@@ -262,12 +255,8 @@ const interventionOptionsByCategory = new Map(
                           </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                          <span class:list={[
-                            'cms-pill',
-                            item.consent ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-                          ]}>
-                            {item.consent ? 'Consent OK' : 'Sans consentement'}
-                          </span>
+                          <button type="button" data-move-case data-direction="up" data-position={caseIndex} disabled={caseIndex === 0} aria-label="Déplacer le cas vers le haut" class="rounded-full border border-ink/20 px-3 py-1 disabled:opacity-30">↑</button>
+                          <button type="button" data-move-case data-direction="down" data-position={caseIndex + 2} disabled={caseIndex === intervention.cases.length - 1} aria-label="Déplacer le cas vers le bas" class="rounded-full border border-ink/20 px-3 py-1 disabled:opacity-30">↓</button>
                           <span class:list={['cms-pill', statusClass(item.status)]}>
                             {item.status === 'publie' ? 'Publié' : 'Brouillon'}
                           </span>
@@ -322,12 +311,6 @@ const interventionOptionsByCategory = new Map(
                   </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class:list={[
-                    'cms-pill',
-                    item.consent ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-                  ]}>
-                    {item.consent ? 'Consent OK' : 'Sans consentement'}
-                  </span>
                   <span class:list={['cms-pill', statusClass(item.status)]}>
                     {item.status === 'publie' ? 'Publié' : 'Brouillon'}
                   </span>
@@ -374,7 +357,6 @@ const interventionOptionsByCategory = new Map(
     const search = document.getElementById('aa-search');
     const clearBtn = document.getElementById('aa-clear');
     const status = document.getElementById('aa-status');
-    const consent = document.getElementById('aa-consent');
     const category = document.getElementById('aa-category');
     const intervention = document.getElementById('aa-intervention');
     const resetBtn = document.getElementById('aa-reset');
@@ -408,7 +390,6 @@ const interventionOptionsByCategory = new Map(
       return {
         q: params.get('q') ?? '',
         stat: params.get('statut') ?? '',
-        consent: params.get('consent') ?? '',
         cat: params.get('cat') ?? '',
         ref: params.get('ref') ?? '',
       };
@@ -419,7 +400,6 @@ const interventionOptionsByCategory = new Map(
       ['q', 'statut', 'consent', 'cat', 'ref'].forEach((key) => params.delete(key));
       if (next.q) params.set('q', next.q);
       if (next.stat) params.set('statut', next.stat);
-      if (next.consent) params.set('consent', next.consent);
       if (next.cat) params.set('cat', next.cat);
       if (next.ref) params.set('ref', next.ref);
       const query = params.toString();
@@ -430,15 +410,104 @@ const interventionOptionsByCategory = new Map(
       const query = parseQuery();
       if (search instanceof HTMLInputElement) search.value = query.q;
       if (status instanceof HTMLSelectElement) status.value = query.stat;
-      if (consent instanceof HTMLSelectElement) consent.value = query.consent;
       if (category instanceof HTMLSelectElement) category.value = query.cat;
       updateInterventionOptions();
       if (intervention instanceof HTMLSelectElement) intervention.value = query.ref;
     };
 
+    const updateCaseNumbers = (caseList) => {
+      const rows = Array.from(caseList.querySelectorAll(':scope > [data-row]'));
+      rows.forEach((row, index) => {
+        if (!(row instanceof HTMLElement)) return;
+        row.dataset.caseNumber = String(index + 1);
+        const label = row.querySelector('[data-case-label]');
+        if (label) label.textContent = `Cas ${String(index + 1).padStart(2, '0')}`;
+        const up = row.querySelector('[data-move-case][data-direction="up"]');
+        const down = row.querySelector('[data-move-case][data-direction="down"]');
+        if (up instanceof HTMLButtonElement) { up.dataset.position = String(index); up.disabled = index === 0; }
+        if (down instanceof HTMLButtonElement) { down.dataset.position = String(index + 2); down.disabled = index === rows.length - 1; }
+      });
+    };
+    const reorderCase = async (source, position) => {
+      const caseList = source.parentElement;
+      if (!(caseList instanceof HTMLElement) || caseList.dataset.reordering === 'true') return;
+      caseList.dataset.reordering = 'true';
+      caseList.classList.add('opacity-60');
+      try {
+        const res = await fetch('/api/cms/avant-apres/reorder', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id: source.dataset.id, position }),
+        });
+        if (!res.ok) throw new Error('reorder');
+        const remaining = Array.from(caseList.querySelectorAll(':scope > [data-row]')).filter((row) => row !== source);
+        caseList.insertBefore(source, remaining[position - 1] ?? null);
+        updateCaseNumbers(caseList);
+        apply();
+      } catch {
+        if (errorToast instanceof HTMLElement) errorToast.classList.remove('hidden');
+      } finally {
+        delete caseList.dataset.reordering;
+        caseList.classList.remove('opacity-60');
+      }
+    };
+
+    let caseDrag = null;
+    const clearCaseDrag = () => {
+      if (!caseDrag) return;
+      caseDrag.source.classList.remove('opacity-50');
+      list.querySelectorAll('[data-case-drop]').forEach((row) => {
+        row.removeAttribute('data-case-drop');
+        row.classList.remove('ring-2', 'ring-copper-deep');
+      });
+    };
+    list.addEventListener('pointerdown', (event) => {
+      const handle = event.target instanceof HTMLElement ? event.target.closest('[data-case-drag]') : null;
+      const source = handle?.closest('[data-row]');
+      if (!(handle instanceof HTMLElement) || !(source instanceof HTMLElement) || event.button !== 0) return;
+      event.preventDefault();
+      handle.setPointerCapture(event.pointerId);
+      caseDrag = { source, handle, startY: event.clientY, moved: false, target: null, after: false };
+    });
+    list.addEventListener('pointermove', (event) => {
+      if (!caseDrag || !caseDrag.handle.hasPointerCapture(event.pointerId)) return;
+      if (Math.abs(event.clientY - caseDrag.startY) < 5 && !caseDrag.moved) return;
+      caseDrag.moved = true;
+      caseDrag.source.classList.add('opacity-50');
+      clearCaseDrag();
+      caseDrag.source.classList.add('opacity-50');
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-row]');
+      if (target instanceof HTMLElement && target !== caseDrag.source && target.parentElement === caseDrag.source.parentElement) {
+        caseDrag.target = target;
+        caseDrag.after = event.clientY > target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2;
+        target.setAttribute('data-case-drop', '');
+        target.classList.add('ring-2', 'ring-copper-deep');
+      } else caseDrag.target = null;
+    });
+    const finishCaseDrag = async (event) => {
+      if (!caseDrag || !caseDrag.handle.hasPointerCapture(event.pointerId)) return;
+      const { source, target, after, moved } = caseDrag;
+      clearCaseDrag();
+      caseDrag = null;
+      if (!moved || !(target instanceof HTMLElement) || !source.parentElement) return;
+      const rows = Array.from(source.parentElement.querySelectorAll(':scope > [data-row]'));
+      const remaining = rows.filter((row) => row !== source);
+      const position = remaining.indexOf(target) + 1 + (after ? 1 : 0);
+      await reorderCase(source, position);
+    };
+    list.addEventListener('pointerup', finishCaseDrag);
+    list.addEventListener('pointercancel', () => { clearCaseDrag(); caseDrag = null; });
+
     list.addEventListener('click', async (event) => {
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (!target) return;
+      const moveBtn = target.closest('[data-move-case]');
+      if (moveBtn instanceof HTMLButtonElement) {
+        const row = moveBtn.closest('[data-row]');
+        if (!(row instanceof HTMLElement)) return;
+        await reorderCase(row, Number(moveBtn.dataset.position));
+        return;
+      }
+      if (target.closest('[data-case-drag]')) return;
       const deleteBtn = target.closest('[data-delete-row]');
       if (!deleteBtn) {
         const row = target.closest('[data-row]');
@@ -471,13 +540,7 @@ const interventionOptionsByCategory = new Map(
         try {
           const res = await fetch(`/api/cms/avant-apres/${encodeURIComponent(caseId)}`, { method: 'DELETE' });
           if (!res.ok) throw new Error('delete');
-          const row = list.querySelector(`[data-row][data-id="${caseId}"]`);
-          if (row instanceof HTMLElement) row.remove();
-          apply();
-          if (deleteToast instanceof HTMLElement) {
-            deleteToast.classList.remove('hidden');
-            setTimeout(() => deleteToast.classList.add('hidden'), 3200);
-          }
+          window.location.href = '/cms/avant-apres?deleted=1';
         } catch (err) {
           if (errorToast instanceof HTMLElement) {
             errorToast.classList.remove('hidden');
@@ -494,7 +557,6 @@ const interventionOptionsByCategory = new Map(
       const qRaw = search instanceof HTMLInputElement ? search.value.trim() : '';
       const q = qRaw.toLowerCase();
       const st = status instanceof HTMLSelectElement ? status.value : '';
-      const co = consent instanceof HTMLSelectElement ? consent.value : '';
       const cat = category instanceof HTMLSelectElement ? category.value : '';
       const ref = intervention instanceof HTMLSelectElement ? intervention.value : '';
 
@@ -512,7 +574,6 @@ const interventionOptionsByCategory = new Map(
         if (!(row instanceof HTMLElement)) return;
         const title = row.dataset.title ?? '';
         const rStatus = row.dataset.status ?? '';
-        const rConsent = row.dataset.consent ?? '';
         const rIntervention = row.dataset.interventionLabel ?? '';
         const description = row.dataset.description ?? '';
         const caseNumber = row.dataset.caseNumber ?? '';
@@ -526,10 +587,9 @@ const interventionOptionsByCategory = new Map(
           caseNumber.includes(q) ||
           (numberQuery ? caseNumber === numberQuery : false);
         const matchesStatus = !st || rStatus === st;
-        const matchesConsent = !co || rConsent === co;
         const matchesCategory = !cat || rowCat === cat;
         const matchesIntervention = !ref || rowRef === ref;
-        const visible = matchesQuery && matchesStatus && matchesConsent && matchesCategory && matchesIntervention;
+        const visible = matchesQuery && matchesStatus && matchesCategory && matchesIntervention;
         row.style.display = visible ? '' : 'none';
         if (visible) visibleCount += 1;
       });
@@ -560,7 +620,7 @@ const interventionOptionsByCategory = new Map(
         counter.textContent = `${visibleCount} cas • ${visibleInterventions} interventions • ${visibleCategories} catégories`;
       }
 
-      setQuery({ q: qRaw, stat: st, consent: co, cat, ref });
+      setQuery({ q: qRaw, stat: st, cat, ref });
     };
 
     const debounce = (fn, delay = 120) => {
@@ -573,7 +633,7 @@ const interventionOptionsByCategory = new Map(
 
     const applyDebounced = debounce(apply, 120);
 
-    [search, status, consent, category, intervention].forEach((el) => {
+    [search, status, category, intervention].forEach((el) => {
       if (el) el.addEventListener('input', applyDebounced);
     });
 
@@ -589,7 +649,6 @@ const interventionOptionsByCategory = new Map(
       resetBtn.addEventListener('click', () => {
         if (search instanceof HTMLInputElement) search.value = '';
         if (status instanceof HTMLSelectElement) status.value = '';
-        if (consent instanceof HTMLSelectElement) consent.value = '';
         if (category instanceof HTMLSelectElement) category.value = '';
         updateInterventionOptions();
         if (intervention instanceof HTMLSelectElement) intervention.value = '';

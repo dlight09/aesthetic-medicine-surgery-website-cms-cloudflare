@@ -4,6 +4,7 @@ import { getSupabaseAdmin, getSupabasePublicRead } from './supabase';
 import type { InterventionContentBlock } from './interventionBlocks';
 import type { InterventionTemplateKind } from './interventionSeoTemplate';
 import { getCmsActor } from './actor';
+import { normalizePublicDashes } from '@/lib/typography';
 
 export type InterventionStatus = 'brouillon' | 'publie';
 
@@ -54,7 +55,7 @@ export async function listPublicInterventions(category?: InterventionCategoryKey
     .order('order', { ascending: true })
     .order('updated_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as CmsIntervention[];
+  return normalizePublicDashes((data ?? []) as CmsIntervention[]);
 }
 
 export async function getPublicInterventionBySlug(params: {
@@ -68,7 +69,7 @@ export async function getPublicInterventionBySlug(params: {
   if (!includeDraft) query = query.eq('status', 'publie');
   const { data, error } = await query.maybeSingle();
   if (error) throw error;
-  return (data as CmsIntervention | null) ?? null;
+  return normalizePublicDashes((data as CmsIntervention | null) ?? null);
 }
 
 export async function createIntervention(

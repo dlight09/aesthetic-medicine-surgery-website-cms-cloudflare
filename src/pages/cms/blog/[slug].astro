@@ -1,19 +1,22 @@
 ---
 import CmsLayout from '@/layouts/CmsLayout.astro';
+import CoverPhotoEditor from '@/components/cms/CoverPhotoEditor.astro';
 import { getCmsBlogPostBySlug, listLinkedInterventionSlugsForBlog } from '@/lib/cms/blog';
 import { listCmsInterventions } from '@/lib/cms/interventions';
 import { defaultBlogBlocks } from '@/lib/cms/blogBlocks';
+import { getApprovedBlogPreviewPost, getApprovedBlogPreviewInterventionSlugs } from '@/lib/blogPreview';
 import { interventionCategoryMeta, interventionCategoryKeys, type InterventionCategoryKey } from '@/lib/interventions';
 
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const { slug } = Astro.params;
-const post = slug ? await getCmsBlogPostBySlug(slug) : null;
+const storedPost = slug ? await getCmsBlogPostBySlug(slug) : null;
+const post = storedPost ?? (slug ? getApprovedBlogPreviewPost(slug) : null);
 if (!post) {
   return Astro.redirect('/cms/blog');
 }
 
-const linked = await listLinkedInterventionSlugsForBlog(post.slug);
+const linked = storedPost ? await listLinkedInterventionSlugsForBlog(post.slug) : getApprovedBlogPreviewInterventionSlugs(post.slug);
 const interventions = await listCmsInterventions();
 
 const byCategory = (interventionCategoryKeys as readonly InterventionCategoryKey[]).map((key) => ({
@@ -25,6 +28,8 @@ const byCategory = (interventionCategoryKeys as readonly InterventionCategoryKey
 }));
 
 const fallbackBlocks = defaultBlogBlocks();
+const coverBlock = post.content_blocks?.find((block): block is Extract<typeof block, { type: 'image' }> => block.type === 'image' && Boolean(block.url));
+
 
 const dateValue = (() => {
   if (!post.published_at) return '';
@@ -66,6 +71,8 @@ const dateValue = (() => {
           <span class="font-semibold text-ink/80">SEO Description (optionnel)</span>
           <textarea rows={2} class="cms-textarea" name="seo_description">{post.seo_description ?? ''}</textarea>
         </label>
+
+        <CoverPhotoEditor purpose="blog" src={coverBlock?.url ?? ''} alt={coverBlock?.alt ?? post.title} />
 
         <input type="hidden" name="content_blocks" />
         <input type="hidden" name="linked_intervention_slugs" />
@@ -142,13 +149,13 @@ const dateValue = (() => {
           Publier
         </button>
         <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" class="btn btn-pill btn-md btn-secondary w-full">Aperçu public</a>
-        <button
+        {storedPost && !getApprovedBlogPreviewPost(post.slug) ? <button
           type="button"
           data-delete
           class="btn btn-pill btn-md w-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
         >
           Supprimer l’article
-        </button>
+        </button> : null}
       </div>
       <div id="blog-status" class="mt-4 text-xs text-ink/60"></div>
       <div id="blog-error" class="mt-2 text-xs text-rose-600"></div>
@@ -638,6 +645,15 @@ const dateValue = (() => {
       const submitter = event.submitter;
       const intent = submitter && submitter instanceof HTMLButtonElement ? submitter.value : 'draft';
       const formData = new FormData(form);
+
+      if (formData.get('cover_image_changed') === 'true') {
+        const coverUrl = String(formData.get('cover_image_url') ?? '').trim();
+        const index = blocks.findIndex((block) => block.type === 'image' && block.url);
+        if (index >= 0) blocks[index] = { ...blocks[index], url: coverUrl };
+        else blocks.unshift({ type: 'image', url: coverUrl, alt: String(formData.get('title') ?? '').trim(), caption: '', layout: 'card' });
+        serialize();
+        formData.set('content_blocks', blocksInput.value);
+      }
 
       const payload = {
         title: String(formData.get('title') ?? '').trim(),

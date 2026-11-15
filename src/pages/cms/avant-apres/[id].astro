@@ -1,5 +1,6 @@
 ---
 import CmsLayout from '@/layouts/CmsLayout.astro';
+import AdditionalComparisonPhotos from '@/components/cms/AdditionalComparisonPhotos.astro';
 import { getCmsAvantApresCase, type AvantApresCaseView } from '@/lib/cms/avantApres';
 import { interventionCategories } from '@/lib/interventions';
 import { listCmsInterventions } from '@/lib/cms/interventions';
@@ -46,9 +47,6 @@ const currentInterventionRef =
     ? `${item.intervention_category}::${item.intervention_slug}`
     : '';
 const coverMediaSet = item.media_sets.find((set) => set.is_cover) ?? item.media_sets[0] ?? null;
-const isComparison = coverMediaSet?.media_mode === 'comparison';
-const coverBeforeUrl = coverMediaSet?.beforeUrl ?? item.beforeUrl;
-const coverAfterUrl = coverMediaSet?.afterUrl ?? item.afterUrl;
 ---
 
 <CmsLayout title="Edition cas">
@@ -88,52 +86,22 @@ const coverAfterUrl = coverMediaSet?.afterUrl ?? item.afterUrl;
           <span class="text-xs text-ink/50">Réattribué automatiquement si l’intervention change.</span>
         </label>
 
-        <div class="rounded-2xl border border-ink/10 bg-mist p-4">
-          <div class="text-sm font-semibold text-ink/80">Image avant / après</div>
-          {isComparison ? (
-            <img src={coverBeforeUrl} alt="Composition avant et après" class="mt-3 h-56 w-full rounded-xl bg-paper object-contain" />
-          ) : (
-            <>
-              <div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Ancien format en deux images. Il est conservé tant qu’aucune nouvelle composition fusionnée n’est envoyée.
-              </div>
-              <div class="mt-3 grid grid-cols-2 gap-3">
-                <img src={coverBeforeUrl} alt="Avant" class="h-40 w-full rounded-xl object-cover" />
-                <img src={coverAfterUrl} alt="Après" class="h-40 w-full rounded-xl object-cover" />
-              </div>
-            </>
-          )}
-
-          <div class="mt-4 border-t border-ink/10 pt-4">
-            <div class="text-xs font-semibold text-ink/70">Remplacer par une image fusionnée</div>
-            <input type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block text-xs" data-upload />
-            <img data-preview class="mt-3 hidden h-56 w-full rounded-xl bg-paper object-contain" alt="Nouvelle composition avant et après" />
-            <div class="mt-2 text-[11px] text-ink/50">JPG, PNG ou WebP, 10 Mo max. Les autres vues existantes seront conservées.</div>
-            <div data-upload-status class="mt-1 text-[11px] text-ink/60"></div>
-            <div data-upload-error class="mt-1 text-[11px] text-rose-600"></div>
-            <input type="hidden" name="comparison_path" data-path />
-          </div>
-        </div>
-
         <label class="grid gap-2 text-sm">
           <span class="font-semibold text-ink/80">Description courte</span>
           <textarea rows={3} class="cms-textarea" name="description" maxlength="500">{item.description ?? ''}</textarea>
         </label>
+
+        <AdditionalComparisonPhotos manageCover={true} photos={[coverMediaSet ?? { before_path: item.before_path, after_path: item.after_path, beforeUrl: item.beforeUrl, afterUrl: item.afterUrl, media_mode: 'pair', is_cover: true }, ...item.media_sets.filter((set) => set !== coverMediaSet)]} />
       </form>
     </section>
 
     <aside class="cms-panel p-6">
-      <div class="text-xs font-semibold uppercase tracking-wide text-ink/50">Consentement</div>
-      <label class="mt-3 flex items-center gap-2 text-sm">
-        <input type="checkbox" class="h-4 w-4" name="consent" form="aa-form" checked={item.consent} />
-        <span>Consentement obtenu</span>
-      </label>
-      <label class="mt-4 grid gap-2 text-sm">
-        <span class="font-semibold text-ink/80">Date du consentement</span>
-        <input type="date" class="cms-input" name="consent_date" form="aa-form" value={item.consent_date ?? ''} />
-      </label>
-
       <div class="mt-6 space-y-3">
+        {item.status === 'publie' ? (
+          <a href={`/avant-apres/${item.id}`} target="_blank" rel="noopener noreferrer" class="btn btn-pill btn-md btn-secondary w-full">Voir le cas sur le site ↗</a>
+        ) : (
+          <p class="text-xs text-ink/60">Le lien vers le site sera disponible après publication du cas.</p>
+        )}
         <button type="submit" value="draft" form="aa-form" data-submit class="btn btn-pill btn-md btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60">
           Enregistrer brouillon
         </button>
@@ -170,10 +138,6 @@ const coverAfterUrl = coverMediaSet?.afterUrl ?? item.afterUrl;
     if (!(form instanceof HTMLFormElement)) return;
 
     const interventionSelect = form.querySelector('select[name="intervention_ref"]');
-    const uploadInput = form.querySelector('[data-upload]');
-    const pathInput = form.querySelector('[data-path]');
-    const uploadStatus = form.querySelector('[data-upload-status]');
-    const uploadError = form.querySelector('[data-upload-error]');
     const submitButtons = document.querySelectorAll('[data-submit]');
     const deleteButton = document.querySelector('[data-delete]');
     const confirmDialog = document.getElementById('aa-confirm');
@@ -185,48 +149,6 @@ const coverAfterUrl = coverMediaSet?.afterUrl ?? item.afterUrl;
         if (button instanceof HTMLButtonElement) button.disabled = disabled;
       });
     };
-
-    if (uploadInput instanceof HTMLInputElement) {
-      uploadInput.addEventListener('change', async () => {
-        const file = uploadInput.files?.[0];
-        if (!file) return;
-        if (uploadError instanceof HTMLElement) uploadError.textContent = '';
-        if (file.size > 10 * 1024 * 1024) {
-          if (uploadError instanceof HTMLElement) uploadError.textContent = 'Fichier trop lourd (10 Mo max).';
-          uploadInput.value = '';
-          return;
-        }
-        try {
-          setSubmittingDisabled(true);
-          if (uploadStatus instanceof HTMLElement) uploadStatus.textContent = 'Upload en cours...';
-          const response = await fetch('/api/cms/avant-apres/upload-url', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fileName: file.name, kind: 'comparison', contentType: file.type, byteSize: file.size }),
-          });
-          if (!response.ok) throw new Error('upload-url');
-          const data = await response.json();
-          const uploadResponse = await fetch(data.signedUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': file.type },
-            body: file,
-          });
-          if (!uploadResponse.ok) throw new Error('upload');
-          if (pathInput instanceof HTMLInputElement) pathInput.value = data.path;
-          const preview = form.querySelector('[data-preview]');
-          if (preview instanceof HTMLImageElement) {
-            preview.src = URL.createObjectURL(file);
-            preview.classList.remove('hidden');
-          }
-          if (uploadStatus instanceof HTMLElement) uploadStatus.textContent = 'Upload terminé.';
-        } catch {
-          if (uploadStatus instanceof HTMLElement) uploadStatus.textContent = '';
-          if (uploadError instanceof HTMLElement) uploadError.textContent = "Erreur d'upload. Vérifiez votre connexion.";
-        } finally {
-          setSubmittingDisabled(false);
-        }
-      });
-    }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -241,37 +163,22 @@ const coverAfterUrl = coverMediaSet?.afterUrl ?? item.afterUrl;
         if (error) error.textContent = 'Sélectionnez une intervention associée.';
         return;
       }
-      const consent = formData.get('consent') === 'on';
-      const consentDate = String(formData.get('consent_date') ?? '').trim();
-      if (intent === 'publish' && (!consent || !consentDate)) {
-        if (error) error.textContent = 'Le consentement et sa date sont requis pour publier.';
+      const [interventionCategory, interventionSlug] = interventionRef.split('::');
+      const photos = JSON.parse(String(formData.get('additional_media_sets') || '[]'));
+      if (!photos.length) {
+        if (error) error.textContent = 'Ajoutez au moins une photo.';
         return;
       }
-
-      const [interventionCategory, interventionSlug] = interventionRef.split('::');
-      const comparisonPath = String(formData.get('comparison_path') ?? '').trim();
       const payload = {
         title,
         description: String(formData.get('description') ?? '').trim() || null,
         intervention_category: interventionCategory,
         intervention_slug: interventionSlug,
-        consent,
-        consent_date: consentDate || null,
         status: intent === 'publish' ? 'publie' : 'brouillon',
+        before_path: photos[0].before_path,
+        after_path: photos[0].after_path,
+        media_sets: photos.map((set, index) => ({ ...set, set_order: index + 1, is_cover: index === 0 })),
       };
-      if (comparisonPath) {
-        payload.before_path = comparisonPath;
-        payload.after_path = comparisonPath;
-        payload.replace_cover = true;
-        payload.media_sets = [{
-          set_order: 1,
-          label: 'Vue principale',
-          media_mode: 'comparison',
-          before_path: comparisonPath,
-          after_path: comparisonPath,
-          is_cover: true,
-        }];
-      }
 
       try {
         if (error) error.textContent = '';

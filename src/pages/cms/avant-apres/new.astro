@@ -1,5 +1,6 @@
 ---
 import CmsLayout from '@/layouts/CmsLayout.astro';
+import AdditionalComparisonPhotos from '@/components/cms/AdditionalComparisonPhotos.astro';
 import { interventionCategories } from '@/lib/interventions';
 import { listCmsInterventions } from '@/lib/cms/interventions';
 import { getCollection } from 'astro:content';
@@ -67,6 +68,11 @@ const interventionsByCategory = interventionCategories.map((category) => ({
           <span class="text-xs text-ink/50">Attribué automatiquement selon l’intervention.</span>
         </label>
 
+        <label class="grid gap-2 text-sm">
+          <span class="font-semibold text-ink/80">Description courte</span>
+          <textarea rows={3} class="cms-textarea" name="description" maxlength="500"></textarea>
+        </label>
+
         <div class="rounded-2xl border border-ink/10 bg-mist p-4">
           <div class="text-sm font-semibold text-ink/80">Image avant / après fusionnée</div>
           <p class="mt-1 text-xs text-ink/50">Une seule image contenant la composition avant et après.</p>
@@ -81,30 +87,16 @@ const interventionsByCategory = interventionCategories.map((category) => ({
           <input type="hidden" name="comparison_path" data-path />
         </div>
 
-        <label class="grid gap-2 text-sm">
-          <span class="font-semibold text-ink/80">Description courte</span>
-          <textarea rows={3} class="cms-textarea" name="description" maxlength="500"></textarea>
-        </label>
+        <AdditionalComparisonPhotos />
       </form>
     </section>
 
     <aside class="cms-panel p-6">
-      <div class="text-xs font-semibold uppercase tracking-wide text-ink/50">Consentement</div>
-      <label class="mt-3 flex items-center gap-2 text-sm">
-        <input type="checkbox" class="h-4 w-4" name="consent" form="aa-form" />
-        <span>Consentement obtenu</span>
-      </label>
-      <label class="mt-4 grid gap-2 text-sm">
-        <span class="font-semibold text-ink/80">Date du consentement</span>
-        <input type="date" class="cms-input" name="consent_date" form="aa-form" />
-      </label>
-
+      <div class="text-xs font-semibold uppercase tracking-wide text-ink/50">Enregistrement</div>
+      <p class="mt-3 text-xs text-ink/60">Enregistrez d’abord le cas. Vous pourrez ensuite le publier et le voir sur le site depuis sa page d’édition.</p>
       <div class="mt-6 space-y-3">
         <button type="submit" value="draft" form="aa-form" data-submit class="btn btn-pill btn-md btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60">
-          Enregistrer brouillon
-        </button>
-        <button type="submit" value="publish" form="aa-form" data-submit class="btn btn-pill btn-md btn-secondary w-full disabled:cursor-not-allowed disabled:opacity-60">
-          Publier
+          Enregistrer le cas
         </button>
       </div>
       <div id="aa-status" class="mt-4 text-xs text-ink/60"></div>
@@ -207,8 +199,6 @@ const interventionsByCategory = interventionCategories.map((category) => ({
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const submitter = event.submitter;
-      const intent = submitter instanceof HTMLButtonElement ? submitter.value : 'draft';
       const formData = new FormData(form);
       const interventionRef = String(formData.get('intervention_ref') ?? '').trim();
       const comparisonPath = String(formData.get('comparison_path') ?? '').trim();
@@ -223,12 +213,6 @@ const interventionsByCategory = interventionCategories.map((category) => ({
         if (error) error.textContent = 'Ajoutez une image avant / après fusionnée.';
         return;
       }
-      const consent = formData.get('consent') === 'on';
-      const consentDate = String(formData.get('consent_date') ?? '').trim();
-      if (intent === 'publish' && (!consent || !consentDate)) {
-        if (error) error.textContent = 'Le consentement et sa date sont requis pour publier.';
-        return;
-      }
 
       const [interventionCategory, interventionSlug] = interventionRef.split('::');
       const payload = {
@@ -236,11 +220,11 @@ const interventionsByCategory = interventionCategories.map((category) => ({
         description: String(formData.get('description') ?? '').trim() || null,
         intervention_category: interventionCategory,
         intervention_slug: interventionSlug,
-        consent,
-        consent_date: consentDate || null,
+        consent: false,
+        consent_date: null,
         before_path: comparisonPath,
         after_path: comparisonPath,
-        status: intent === 'publish' ? 'publie' : 'brouillon',
+        status: 'brouillon',
         media_sets: [{
           set_order: 1,
           label: 'Vue principale',
@@ -248,7 +232,7 @@ const interventionsByCategory = interventionCategories.map((category) => ({
           before_path: comparisonPath,
           after_path: comparisonPath,
           is_cover: true,
-        }],
+        }, ...JSON.parse(String(formData.get('additional_media_sets') || '[]')).map((set, index) => ({ ...set, set_order: index + 2, is_cover: false }))],
       };
 
       try {
@@ -262,7 +246,7 @@ const interventionsByCategory = interventionCategories.map((category) => ({
         });
         if (!response.ok) throw new Error('save');
         const data = await response.json();
-        window.location.href = intent === 'publish' ? '/cms/avant-apres?published=1' : `/cms/avant-apres/${data.id}`;
+        window.location.href = `/cms/avant-apres/${data.id}`;
       } catch {
         if (error) error.textContent = 'Erreur de sauvegarde.';
         if (status) status.textContent = '';

@@ -1,0 +1,49 @@
+---
+const { src = '', alt = '', purpose } = Astro.props as { src?: string; alt?: string; purpose: 'blog' | 'interventions' };
+---
+<section class="rounded-2xl border border-ink/10 bg-mist/40 p-4" data-cover-editor data-purpose={purpose}>
+  <div class="text-sm font-semibold text-ink/80">Photo principale</div>
+  <img src={src || undefined} alt={alt || 'Photo principale'} class:list={['mt-3 h-44 w-full rounded-xl bg-paper object-contain', !src && 'hidden']} data-cover-preview />
+  <label class="mt-3 grid gap-2 text-sm"><span>Choisir une photo</span><input type="file" accept="image/jpeg,image/png,image/webp" data-cover-file /></label>
+  <p class="mt-2 text-xs text-ink/60">JPG, PNG ou WebP, 10 Mo maximum. Enregistrez pour appliquer la modification.</p>
+  <p class="mt-1 text-xs text-ink/70" data-cover-status role="status"></p>
+  <input type="hidden" name="cover_image_url" value={src} />
+  <input type="hidden" name="cover_image_changed" value="false" />
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cover-editor]').forEach((root) => {
+    const fileInput = root.querySelector<HTMLInputElement>('[data-cover-file]')!;
+    const url = root.querySelector<HTMLInputElement>('[name="cover_image_url"]')!;
+    const changed = root.querySelector<HTMLInputElement>('[name="cover_image_changed"]')!;
+    const preview = root.querySelector<HTMLImageElement>('[data-cover-preview]')!;
+    const status = root.querySelector<HTMLElement>('[data-cover-status]')!;
+    const form = root.closest('form');
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        status.textContent = 'Choisissez un fichier JPG, PNG ou WebP de 10 Mo maximum.';
+        fileInput.value = '';
+        return;
+      }
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(`button[form="${form?.id}"]`));
+      buttons.forEach((button) => { button.disabled = true; });
+      fileInput.disabled = true;
+      status.textContent = 'Téléversement en cours…';
+      try {
+        const response = await fetch('/api/cms/media/upload-url', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, contentType: file.type, byteSize: file.size, purpose: root.dataset.purpose }),
+        });
+        if (!response.ok) throw new Error('upload');
+        const data = await response.json();
+        const upload = await fetch(data.signedUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+        if (!upload.ok) throw new Error('upload');
+        url.value = data.publicUrl; changed.value = 'true';
+        preview.src = URL.createObjectURL(file); preview.classList.remove('hidden');
+        status.textContent = 'Photo prête. Enregistrez pour appliquer.';
+      } catch { status.textContent = 'Erreur de téléversement. Réessayez.'; }
+      finally { fileInput.disabled = false; fileInput.value = ''; buttons.forEach((button) => { button.disabled = false; }); }
+    });
+  });
+</script>

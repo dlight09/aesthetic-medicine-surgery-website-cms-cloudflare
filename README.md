@@ -23,6 +23,12 @@ The local URL is normally `http://localhost:4321/`. Start from `.env.example` an
 
 Public routes perform server-side Supabase reads with a bounded timeout and existing local or empty-state fallbacks. Set `SUPABASE_PUBLIC_READ_TIMEOUT_MS` to override the default 5-second limit; CMS writes, booking submissions, and uploads are not subject to this public-read timeout.
 
+### Booking notifications
+
+Configure `RESEND_API_KEY`, `BOOKING_NOTIFICATION_EMAIL`, `BOOKING_NOTIFICATION_FROM`, and `SITE_URL` in the server environment. For initial testing, the recipient can be `brahem.dali.9@gmail.com` and the sender `onboarding@resend.dev`; Resend restricts its test sender to the account owner's email. For production, verify a sending domain and use its address. Use the deployed site origin for `SITE_URL` so the CMS link works for staff. Keep the API key in an ignored environment file or the hosting provider's secret settings.
+
+The notification contains a generic message and CMS link, without patient information. A request is saved even if sending fails; failures are logged without patient data. There is currently no automatic retry or delivery guarantee, so staff must monitor the CMS inbox and server/provider logs. Photo upload occurs after the request is saved, so a notification does not guarantee that photos were uploaded. Preview environments do not accept bookings.
+
 ## Verification
 
 ```bash

@@ -10,7 +10,6 @@ import { getInterventionThumbnail, interventionCategories } from '@/lib/interven
 import {
   getApprovedBlogPreviewInterventionSlugs,
   getApprovedBlogPreviewPost,
-  useApprovedBlogPreview,
 } from '@/lib/blogPreview';
 
 Astro.response.headers.set('Cache-Control', 'no-store');
@@ -20,16 +19,15 @@ if (!slug) return Astro.redirect('/blog');
 
 const cmsAuthed = isCmsAuthed(Astro);
 
-let dbPost: Awaited<ReturnType<typeof getPublicBlogPostBySlug>> = useApprovedBlogPreview
-  ? getApprovedBlogPreviewPost(slug)
-  : null;
-if (!useApprovedBlogPreview) {
-  try {
-    dbPost = await getPublicBlogPostBySlug({ slug, includeDraft: cmsAuthed });
-  } catch {
-    dbPost = null;
-  }
+let dbPost: Awaited<ReturnType<typeof getPublicBlogPostBySlug>> = null;
+let lookupFailed = false;
+try {
+  dbPost = await getPublicBlogPostBySlug({ slug, includeDraft: true });
+} catch {
+  lookupFailed = true;
 }
+if (dbPost?.status === 'brouillon' && !cmsAuthed) return Astro.redirect('/blog');
+if (!dbPost && !lookupFailed) dbPost = getApprovedBlogPreviewPost(slug);
 
 if (!dbPost) return Astro.redirect('/blog');
 
@@ -48,7 +46,7 @@ const bodyBlocks = coverBlock ? dbPost.content_blocks.filter((block) => block !=
 let linkedInterventions: { title: string; href: string; description: string; imageSrc: string; imageAlt: string }[] = [];
 if (dbPost) {
   try {
-    const slugs = useApprovedBlogPreview
+    const slugs = dbPost.id.startsWith('preview-series-2-')
       ? getApprovedBlogPreviewInterventionSlugs(dbPost.slug)
       : await listPublicLinkedInterventionSlugsForBlog(dbPost.slug);
     if (slugs.length) {

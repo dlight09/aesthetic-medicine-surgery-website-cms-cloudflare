@@ -8,7 +8,7 @@ order: 2
 
 - Exérèse de lésions cutanées bénignes (lipomes, kystes épidermiques, nævus)
 - Exérèse de carcinomes basocellulaires et spinocellulaires avec marges de sécurité
-- Mélanomes cutanés — reprise d'exérèse et curage ganglionnaire si indiqué
+- Mélanomes cutanés - reprise d'exérèse et curage ganglionnaire si indiqué
 - Reconstruction cutanée post-exérèse par suture directe, greffe ou lambeau
 
 Toute lésion cutanée réséquée est envoyée en anatomopathologie pour analyse histologique. Le compte-rendu est remis au patient et partagé avec l'oncologue référent si nécessaire pour la coordination des soins.

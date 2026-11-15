@@ -2,11 +2,13 @@ import type { APIRoute } from 'astro';
 import { requireCmsAuth } from '@/lib/cms/auth';
 import { coerceBlogBlocks } from '@/lib/cms/blogBlocks';
 import {
+  createBlogPost,
   deleteBlogPostBySlug,
   getCmsBlogPostBySlug,
   updateBlogPostBySlug,
 } from '@/lib/cms/blog';
 import type { BlogStatus } from '@/lib/cms/blog';
+import { getApprovedBlogPreviewPost } from '@/lib/blogPreview';
 
 function parsePublishedAt(value: unknown) {
   if (value === null) return null;
@@ -84,8 +86,13 @@ export const PUT: APIRoute = async (context) => {
       : '';
   if (!expectedUpdatedAt) return new Response('Missing expected_updated_at', { status: 400 });
 
+  const stored = await getCmsBlogPostBySlug(slug);
+  const fallback = stored ? null : getApprovedBlogPreviewPost(slug);
+  if (!stored && !fallback) return new Response('Not found', { status: 404 });
+  if (fallback && expectedUpdatedAt !== fallback.updated_at) return new Response('Article changed', { status: 409 });
+
   if (payload.status === 'publie') {
-    const current = await getCmsBlogPostBySlug(slug);
+    const current = stored ?? fallback;
     if (!current) return new Response('Not found', { status: 404 });
     const nextTitle = payload.title ?? current.title;
     const nextDescription = payload.description ?? current.description;
@@ -93,6 +100,20 @@ export const PUT: APIRoute = async (context) => {
     if (!nextTitle || !nextDescription || !Array.isArray(nextBlocks) || nextBlocks.length === 0) {
       return new Response('Missing required fields for publish', { status: 400 });
     }
+  }
+
+  if (fallback) {
+    const created = await createBlogPost({
+      slug,
+      title: payload.title ?? fallback.title,
+      description: payload.description ?? fallback.description,
+      seo_title: payload.seo_title === undefined ? fallback.seo_title : payload.seo_title,
+      seo_description: payload.seo_description === undefined ? fallback.seo_description : payload.seo_description,
+      content_blocks: payload.content_blocks ?? fallback.content_blocks,
+      status: payload.status ?? fallback.status,
+      published_at: payload.published_at === undefined ? fallback.published_at : payload.published_at,
+    }, linked_intervention_slugs ?? fallback.interventionSlugs);
+    return new Response(JSON.stringify(created), { status: 200, headers: { 'content-type': 'application/json' } });
   }
 
   const updated = await updateBlogPostBySlug(

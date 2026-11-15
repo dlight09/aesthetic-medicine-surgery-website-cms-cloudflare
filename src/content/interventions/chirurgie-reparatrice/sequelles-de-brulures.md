@@ -6,7 +6,7 @@ category: chirurgie-reparatrice
 order: 3
 ---
 
-- Libération des brides rétractiles — plasties en Z, W ou VY
+- Libération des brides rétractiles - plasties en Z, W ou VY
 - Greffes cutanées en filet ou greffes de pleine épaisseur
 - Lambeaux locaux ou régionaux pour les défects complexes
 - Traitement des cicatrices hypertrophiques et chéloïdes

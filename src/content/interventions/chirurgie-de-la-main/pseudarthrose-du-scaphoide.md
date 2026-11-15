@@ -1,7 +1,7 @@
 ---
 title: 'Pseudarthrose du scaphoïde'
 description: >-
-  La pseudarthrose du scaphoïde est une absence de consolidation d'une fracture du scaphoïde (os du poignet) au-delà de 6 mois. Souvent méconnue initialement (fracture passée inaperçue), elle se manifeste par une douleur chronique du poignet, une perte de force et une limitation des mouvements. Sans traitement, elle évolue vers une arthrose du poignet (SNAC wrist — Scaphoid Nonunion Advanced Collapse) irréversible.
+  La pseudarthrose du scaphoïde est une absence de consolidation d'une fracture du scaphoïde (os du poignet) au-delà de 6 mois. Souvent méconnue initialement (fracture passée inaperçue), elle se manifeste par une douleur chronique du poignet, une perte de force et une limitation des mouvements. Sans traitement, elle évolue vers une arthrose du poignet (SNAC wrist - Scaphoid Nonunion Advanced Collapse) irréversible.
 category: chirurgie-de-la-main
 order: 3
 ---
@@ -16,10 +16,10 @@ Le traitement chirurgical de référence est la greffe osseuse vascularisée du 
 - Contrôle radiologique et scanner à 3 mois pour confirmer la consolidation
 - Rééducation débutée après levée de l'immobilisation
 
-La pseudarthrose du scaphoïde doit être traitée rapidement avant l'apparition de lésions arthrosiques carpiennes irréversibles. Un diagnostic précoce par IRM ou scanner — même en l'absence de déplacement — est essentiel chez tout patient présentant une douleur chronique du poignet après traumatisme.
+La pseudarthrose du scaphoïde doit être traitée rapidement avant l'apparition de lésions arthrosiques carpiennes irréversibles. Un diagnostic précoce par IRM ou scanner - même en l'absence de déplacement - est essentiel chez tout patient présentant une douleur chronique du poignet après traumatisme.
 
 ## Questions fréquentes
 
 ### La pseudarthrose du scaphoïde peut-elle guérir sans chirurgie ?
 
-Rarement. Sans intervention chirurgicale, une pseudarthrose établie ne consolide pas spontanément. Certaines pseudarthroses très récentes et fibreuses peuvent être tentativement traitées par immobilisation prolongée ou stimulation par ultrasons — mais la chirurgie reste l'option la plus fiable pour obtenir la consolidation et prévenir l'arthrose.
+Rarement. Sans intervention chirurgicale, une pseudarthrose établie ne consolide pas spontanément. Certaines pseudarthroses très récentes et fibreuses peuvent être tentativement traitées par immobilisation prolongée ou stimulation par ultrasons - mais la chirurgie reste l'option la plus fiable pour obtenir la consolidation et prévenir l'arthrose.

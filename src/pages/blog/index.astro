@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { formatFrenchPunctuation } from '@/lib/typography';
-import { listPublicLinkedInterventionSlugsForBlog, listPublicBlogPosts } from '@/lib/cms/blog';
+import { listPublicLinkedInterventionSlugsForBlog, listPublicBlogPosts, listBlogPublicationStates } from '@/lib/cms/blog';
 import { interventionCategories } from '@/lib/interventions';
 import { listPublicInterventions } from '@/lib/cms/interventions';
 import {
   approvedBlogPreviewPosts,
   getApprovedBlogPreviewInterventionSlugs,
-  useApprovedBlogPreview,
 } from '@/lib/blogPreview';
 
 type BlogTheme = 'Journal' | 'Médecine esthétique' | 'Visage' | 'Silhouette' | 'Seins';
@@ -38,7 +37,14 @@ function inferThemeFromText(input: string): BlogTheme {
 
 let posts: CardPost[] = [];
 try {
-  const rows = useApprovedBlogPreview ? approvedBlogPreviewPosts : await listPublicBlogPosts();
+  const [cmsPosts, states] = await Promise.all([listPublicBlogPosts(), listBlogPublicationStates()]);
+  const cmsBySlug = new Map(cmsPosts.map((post) => [post.slug, post]));
+  const draftSlugs = new Set(states.filter((post) => post.status !== 'publie').map((post) => post.slug));
+  const referenceSlugs = new Set(approvedBlogPreviewPosts.map((post) => post.slug));
+  const rows = [
+    ...approvedBlogPreviewPosts.filter((post) => !draftSlugs.has(post.slug)).map((post) => cmsBySlug.get(post.slug) ?? post),
+    ...cmsPosts.filter((post) => !referenceSlugs.has(post.slug)),
+  ];
   let interventionThemeByBlogSlug = new Map<string, BlogTheme>();
 
   try {
@@ -47,7 +53,7 @@ try {
     const links = await Promise.all(
       rows.map(async (post) => ({
         blogSlug: post.slug,
-        interventionSlugs: useApprovedBlogPreview
+        interventionSlugs: post.id.startsWith('preview-series-2-')
           ? getApprovedBlogPreviewInterventionSlugs(post.slug)
           : await listPublicLinkedInterventionSlugsForBlog(post.slug),
       })),

@@ -1,5 +1,6 @@
 import { getSupabaseAdmin, getSupabasePublicRead } from './supabase';
 import { getCmsActor } from './actor';
+import { normalizePublicDashes } from '@/lib/typography';
 import type { BlogBlock } from './blogBlocks';
 
 export type BlogStatus = 'brouillon' | 'publie';
@@ -47,7 +48,13 @@ export async function listPublicBlogPosts() {
     .order('published_at', { ascending: false })
     .order('updated_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as CmsBlogPost[];
+  return normalizePublicDashes((data ?? []) as CmsBlogPost[]);
+}
+
+export async function listBlogPublicationStates() {
+  const { data, error } = await getSupabasePublicRead().from(tableName).select('slug, status');
+  if (error) throw error;
+  return (data ?? []) as Array<{ slug: string; status: BlogStatus }>;
 }
 
 export async function getPublicBlogPostBySlug(params: { slug: string; includeDraft?: boolean }) {
@@ -56,7 +63,7 @@ export async function getPublicBlogPostBySlug(params: { slug: string; includeDra
   if (!params.includeDraft) query = query.eq('status', 'publie');
   const { data, error } = await query.maybeSingle();
   if (error) throw error;
-  return (data as CmsBlogPost | null) ?? null;
+  return normalizePublicDashes((data as CmsBlogPost | null) ?? null);
 }
 
 export async function createBlogPost(

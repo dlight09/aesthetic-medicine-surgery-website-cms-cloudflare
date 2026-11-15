@@ -54,10 +54,6 @@ export const POST: APIRoute = async (context) => {
     return new Response('An intervention is required', { status: 400 });
   }
 
-  if (status === 'publie' && !consent) {
-    return new Response('Consent is required before publication', { status: 422 });
-  }
-
   const payload = {
     title,
     description: parseOptionalString(body.description),

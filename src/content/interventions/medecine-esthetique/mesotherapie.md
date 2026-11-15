@@ -1,7 +1,7 @@
 ---
-title: 'Mésothérapie — Revitalisation & éclat du visage Tunis'
+title: 'Mésothérapie - Revitalisation & éclat du visage Tunis'
 description: >-
-  La mésothérapie est une technique d'injection de micro-doses de cocktails revitalisants dans le derme superficiel du visage. Vitamines, oligoéléments, acides aminés, acide hyaluronique fluide — ces actifs nourrissent la peau de l'intérieur, stimulent le métabolisme cellulaire et améliorent l'oxygénation des tissus. C'est le traitement anti-âge le plus naturel : on apporte à la peau ce dont elle manque pour retrouver son éclat et sa vitalité.
+  La mésothérapie est une technique d'injection de micro-doses de cocktails revitalisants dans le derme superficiel du visage. Vitamines, oligoéléments, acides aminés, acide hyaluronique fluide - ces actifs nourrissent la peau de l'intérieur, stimulent le métabolisme cellulaire et améliorent l'oxygénation des tissus. C'est le traitement anti-âge le plus naturel : on apporte à la peau ce dont elle manque pour retrouver son éclat et sa vitalité.
 category: medecine-esthetique
 order: 4
 ---
@@ -19,21 +19,21 @@ La mésothérapie contourne la barrière cutanée pour déposer directement dans
 
 ## 02  INDICATIONS & RÉSULTATS
 
-- Teint terne ou fatigué — luminosité et éclat retrouvés
-- Peau déshydratée — hydratation profonde et durable
-- Ridules fines superficielles — atténuées par la stimulation du collagène
-- Chute de cheveux (mésothérapie capillaire) — stimulation des follicules pileux
+- Teint terne ou fatigué - luminosité et éclat retrouvés
+- Peau déshydratée - hydratation profonde et durable
+- Ridules fines superficielles - atténuées par la stimulation du collagène
+- Chute de cheveux (mésothérapie capillaire) - stimulation des follicules pileux
 - Préparation de la peau avant une chirurgie ou après une procédure laser
 
 ## 03  PROTOCOLE & SUITES
 
-Un protocole standard comprend 4 séances espacées de 2 semaines, puis une séance mensuelle d'entretien. Légères rougeurs et petits points d'injection visibles quelques heures — disparaissent en 12 à 24 heures. Aucune éviction sociale.
+Un protocole standard comprend 4 séances espacées de 2 semaines, puis une séance mensuelle d'entretien. Légères rougeurs et petits points d'injection visibles quelques heures - disparaissent en 12 à 24 heures. Aucune éviction sociale.
 
 ## 04  QUESTIONS FRÉQUENTES
 
 ### La mésothérapie est-elle douloureuse ?
 
-Les micro-injections sont quasi-indolores avec l'application préalable d'une crème anesthésiante. Certaines zones (front, pommettes) peuvent être légèrement sensibles — la sensation est comparable à de légères picûres très rapides.
+Les micro-injections sont quasi-indolores avec l'application préalable d'une crème anesthésiante. Certaines zones (front, pommettes) peuvent être légèrement sensibles - la sensation est comparable à de légères picûres très rapides.
 
 ### Quand voit-on les résultats ?
 

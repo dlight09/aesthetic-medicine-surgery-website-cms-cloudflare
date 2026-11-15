@@ -187,7 +187,7 @@ const hasPreviewCases = caseCards.some((item) => item.id.startsWith('preview-'))
 
 <BaseLayout
   title="Avant/Après"
-  description="Galerie de résultats avant et après publiés avec consentement. Chaque résultat est propre au patient."
+  description="Galerie de résultats avant et après. Chaque résultat est propre au patient."
 >
   <div class="bg-paper">
     <section class="border-b border-ink/10">
@@ -201,10 +201,7 @@ const hasPreviewCases = caseCards.some((item) => item.id.startsWith('preview-'))
           des prises en charge individualisées : ils ne permettent pas de prévoir le résultat d’une autre personne.
         </p>
         <p class="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-ink/65">
-          Toutes les photographies sont publiées avec le <a
-            href="/consentement"
-            class="link underline underline-offset-4">consentement</a
-          > des patients. Les résultats varient selon l’anatomie, l’indication et les suites propres à chacun.
+          Les résultats varient selon l’anatomie, l’indication et les suites propres à chacun.
         </p>
       </div>
     </section>
@@ -375,8 +372,8 @@ const hasPreviewCases = caseCards.some((item) => item.id.startsWith('preview-'))
           </h2>
           <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70">
             {hasActiveFilter
-              ? 'Aucun résultat consenti et publié ne correspond actuellement à cette catégorie ou à cette intervention.'
-              : 'Les cas apparaîtront ici une fois leur sélection finalisée et leur consentement de publication confirmé.'}
+              ? 'Aucun résultat publié ne correspond actuellement à cette catégorie ou à cette intervention.'
+              : 'Les cas apparaîtront ici une fois leur sélection finalisée et leur publication effectuée.'}
           </p>
           {hasActiveFilter ? <a href="/avant-apres" class="btn btn-pill btn-md btn-secondary mt-6">Voir toute la galerie</a> : null}
         </div>

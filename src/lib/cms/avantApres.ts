@@ -1,3 +1,4 @@
+import { normalizePublicDashes } from '@/lib/typography';
 import { getAvantApresBucket, getSupabaseAdmin, getSupabasePublicRead } from './supabase';
 import { getCmsActor } from './actor';
 
@@ -437,8 +438,7 @@ export async function listPublicAvantApresCasesPage({
     let query = supabase
       .from(tableName)
       .select('*', { count: 'exact' })
-      .eq('status', 'publie')
-      .eq('consent', true);
+      .eq('status', 'publie');
     if (interventionCategory) query = query.eq('intervention_category', interventionCategory);
     if (interventionSlug) query = query.eq('intervention_slug', interventionSlug);
     query =
@@ -454,7 +454,7 @@ export async function listPublicAvantApresCasesPage({
     const cases = (data ?? []).map((row) => asCase(row as Record<string, unknown>));
     const relations = await loadGalleryRelations(cases.map((item) => item.id), supabase);
     return {
-      items: await Promise.all(cases.map((item) => buildGalleryCaseView(item, relations, supabase))),
+      items: normalizePublicDashes(await Promise.all(cases.map((item) => buildGalleryCaseView(item, relations, supabase)))),
       total: count ?? 0,
     };
   } catch {
@@ -473,8 +473,7 @@ export async function listPublicAvantApresCaseReferences() {
     const { data, error } = await supabase
       .from(tableName)
       .select('intervention_category, intervention_slug, case_number')
-      .eq('status', 'publie')
-      .eq('consent', true);
+      .eq('status', 'publie');
     if (error) throw error;
     return (data ?? []).map((item) => ({
       intervention_category:
@@ -495,7 +494,6 @@ export async function getPublicAvantApresCase(id: string) {
       .select('*')
       .eq('id', id)
       .eq('status', 'publie')
-      .eq('consent', true)
       .maybeSingle();
 
     if (error) throw error;
@@ -503,7 +501,7 @@ export async function getPublicAvantApresCase(id: string) {
 
     const item = asCase(data as Record<string, unknown>);
     const relations = await loadRelations([id], supabase);
-    return await buildCaseView(item, relations, supabase);
+    return normalizePublicDashes(await buildCaseView(item, relations, supabase));
   } catch {
     return null;
   }

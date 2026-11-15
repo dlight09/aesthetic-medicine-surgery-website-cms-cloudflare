@@ -1,10 +1,13 @@
 ---
 import CmsLayout from '@/layouts/CmsLayout.astro';
 import { listCmsBlogPosts } from '@/lib/cms/blog';
+import { approvedBlogPreviewPosts } from '@/lib/blogPreview';
 
 Astro.response.headers.set('Cache-Control', 'no-store');
 
-const posts = await listCmsBlogPosts();
+const cmsPosts = await listCmsBlogPosts();
+const existingSlugs = new Set(cmsPosts.map((post) => post.slug));
+const posts = [...approvedBlogPreviewPosts.filter((post) => !existingSlugs.has(post.slug)), ...cmsPosts];
 
 const statusClass = (status: string) =>
   status === 'publie' ? 'bg-emerald-100 text-emerald-700' : 'bg-ink/10 text-ink/70';

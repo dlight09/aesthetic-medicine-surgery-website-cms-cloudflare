@@ -35,3 +35,6 @@ public/images/blog/*.png
 *.ppm
 *.pbm
 *~
+
+env.local
+env.supabase.local

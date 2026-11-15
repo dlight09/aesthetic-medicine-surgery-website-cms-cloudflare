@@ -1,7 +1,7 @@
 ---
 title: 'Maladie de Dupuytren'
 description: >-
-  La maladie de Dupuytren est une fibrose progressive de l'aponévrose palmaire qui entraîne la flexion irréductible d'un ou plusieurs doigts — principalement l'annulaire et l'auriculaire. Elle est progressive, indolore, et évolue sur des années. La chirurgie est indiquée lorsque la gêne fonctionnelle devient significative — impossibilité de poser la main à plat (test de la table positif), limitation de l'extension au-delà de 30 degrés.
+  La maladie de Dupuytren est une fibrose progressive de l'aponévrose palmaire qui entraîne la flexion irréductible d'un ou plusieurs doigts - principalement l'annulaire et l'auriculaire. Elle est progressive, indolore, et évolue sur des années. La chirurgie est indiquée lorsque la gêne fonctionnelle devient significative - impossibilité de poser la main à plat (test de la table positif), limitation de l'extension au-delà de 30 degrés.
 category: chirurgie-de-la-main
 order: 1
 ---
@@ -12,7 +12,7 @@ L'aponévrectomie à ciel ouvert est la technique de référence. Elle consiste 
 
 - Anesthésie locorégionale (bloc axillaire ou loco-régionale IV)
 - Durée : 45 minutes à 1h30 selon l'étendue
-- Pansement refait tous les 2 jours — rééducation débutée dès J1
+- Pansement refait tous les 2 jours - rééducation débutée dès J1
 - Port d'une attelle d'extension la nuit pendant 3 à 6 mois
 - Arrêt de travail : 15 à 30 jours selon la profession
 

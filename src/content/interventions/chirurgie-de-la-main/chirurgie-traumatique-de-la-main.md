@@ -11,8 +11,8 @@ order: 4
 - Ostéosynthèse des fractures des métacarpes et phalanges (broches, mini-vis, mini-plaques)
 - Réduction et stabilisation des luxations interphalangiennes et métacarpo-phalangiennes
 - Suture des tendons fléchisseurs (zones I à V selon Verdan) et extenseurs
-- Suture nerveuse digitale — neuroraphie directe ou greffe nerveuse
-- Replantation digitale — microchirurgie vasculaire en urgence
+- Suture nerveuse digitale - neuroraphie directe ou greffe nerveuse
+- Replantation digitale - microchirurgie vasculaire en urgence
 
 Les replantations digitales (réimplantation d'un doigt amputé) sont des urgences microchirurgicales qui nécessitent une équipe spécialisée disponible 24h/24. La conservation optimale du segment amputé (enveloppé dans une compresse humide dans un sachet fermé placé dans la glace sans contact direct) est cruciale pour le succès de la replantation.
 
