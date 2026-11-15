@@ -81,6 +81,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!['yes', 'no'].includes(smokingStatus)) {
     return new Response('Les informations médicales sélectionnées ne sont pas valides.', { status: 400 });
   }
+  if (!photos.length) return new Response('Veuillez joindre au moins une photo.', { status: 400 });
   if (photos.length > maxPhotos) return new Response(`Vous pouvez joindre jusqu'à ${maxPhotos} photos.`, { status: 400 });
 
   const validPhotos = photos.every((photo: Photo) =>

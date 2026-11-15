@@ -138,7 +138,7 @@ const processSteps = [
             </label>
             <div class="booking-photo-area">
               <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span class="booking-label">Photos à joindre <span class="font-normal text-ink/60">(facultatif)</span></span>
+                <span class="booking-label">Photos à joindre <b aria-hidden="true">*</b></span>
                 <span class="text-sm text-ink/65">Jusqu’à 5 photos</span>
               </div>
               <label for="booking-photos" class="booking-upload mt-3">
@@ -152,11 +152,11 @@ const processSteps = [
           </fieldset>
           <label class="flex items-start gap-3 text-sm leading-relaxed text-ink/75">
             <input name="consent" type="checkbox" required class="mt-1 h-4 w-4 rounded border-ink/30 accent-copper-deep" />
-            <span>J’accepte que le cabinet traite mes informations et les éventuelles photos jointes afin de répondre à ma demande, conformément à l’<a href="/consentement" class="font-semibold underline decoration-ink/35 underline-offset-4 hover:decoration-ink">information sur le consentement</a>. <b aria-hidden="true" class="text-copper-deep">*</b></span>
+            <span>J’accepte que le cabinet traite mes informations et les photos jointes afin de répondre à ma demande, conformément à l’<a href="/consentement" class="font-semibold underline decoration-ink/35 underline-offset-4 hover:decoration-ink">information sur le consentement</a>. <b aria-hidden="true" class="text-copper-deep">*</b></span>
           </label>
           <input name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
           <div class="flex flex-col gap-4 border-t border-ink/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p id="booking-status" class="text-sm leading-relaxed text-ink/70" role="status" aria-live="polite">Les champs marqués d’un astérisque sont obligatoires. Les photos sont facultatives.</p>
+            <p id="booking-status" class="text-sm leading-relaxed text-ink/70" role="status" aria-live="polite">Les champs marqués d’un astérisque sont obligatoires. Au moins une photo est requise.</p>
             <button type="submit" class="btn btn-pill btn-lg btn-accent">Envoyer la demande</button>
           </div>
         </form>
@@ -302,7 +302,7 @@ const processSteps = [
     if (!button) return;
     selectedPhotos.splice(Number(button.dataset.photoIndex), 1);
     renderPhotos();
-    if (!selectedPhotos.length) setStatus('Aucune photo sélectionnée. Vous pouvez envoyer votre demande sans photo.');
+    if (!selectedPhotos.length) setStatus('Veuillez joindre au moins une photo.');
   });
 
   renderPhotos();
@@ -310,6 +310,11 @@ const processSteps = [
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+    if (!selectedPhotos.length) {
+      setStatus('Veuillez joindre au moins une photo.', true);
+      photoInput?.focus();
+      return;
+    }
     const data = new FormData(form);
     submitButton!.disabled = true;
     setStatus('Enregistrement de votre demande…');
