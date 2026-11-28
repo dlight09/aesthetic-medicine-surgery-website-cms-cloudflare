@@ -461,19 +461,14 @@ const byCategory = (interventionCategoryKeys as readonly InterventionCategoryKey
               if (!file) return;
               if (statusEl) statusEl.textContent = 'Upload image...';
               try {
+                const uploadData = new FormData();
+                uploadData.set('file', file);
+                uploadData.set('purpose', 'blog');
                 const res = await fetch('/api/cms/media/upload-url', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ fileName: file.name, contentType: file.type, byteSize: file.size, purpose: 'blog' })
+                  method: 'POST', body: uploadData,
                 });
                 if (!res.ok) throw new Error('upload-url');
-                const { signedUrl, publicUrl } = await res.json();
-                const up = await fetch(signedUrl, {
-                  method: 'PUT',
-                  headers: { 'Content-Type': file.type || 'application/octet-stream' },
-                  body: file
-                });
-                if (!up.ok) throw new Error('upload');
+                const { publicUrl } = await res.json();
                 b.url = publicUrl;
                 blocks[idx] = b;
                 if (urlInput instanceof HTMLInputElement) urlInput.value = publicUrl;

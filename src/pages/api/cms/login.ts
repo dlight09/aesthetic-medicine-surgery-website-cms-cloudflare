@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro';
 import { createCmsSession, verifyCmsPassword } from '@/lib/cms/auth';
 import { getCmsActor } from '@/lib/cms/actor';
+import { isJsonObject } from '@/lib/json';
 
 export const POST: APIRoute = async (context) => {
-  const body = await context.request.json().catch(() => ({}));
-  const provided = typeof body?.password === 'string' ? body.password : '';
+  const body = await context.request.json().catch(() => null);
+  const provided = isJsonObject(body) && typeof body.password === 'string' ? body.password : '';
 
   if (!verifyCmsPassword(provided)) {
     return new Response('Unauthorized', { status: 401 });

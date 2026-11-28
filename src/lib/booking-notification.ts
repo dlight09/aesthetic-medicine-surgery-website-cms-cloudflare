@@ -1,9 +1,11 @@
+import { env } from 'cloudflare:workers';
+
 /** Send a notification without including patient or clinical information. */
 export async function sendBookingNotification() {
-  const apiKey = import.meta.env.RESEND_API_KEY;
-  const recipient = import.meta.env.BOOKING_NOTIFICATION_EMAIL;
-  const sender = import.meta.env.BOOKING_NOTIFICATION_FROM;
-  const siteUrl = import.meta.env.SITE_URL;
+  const apiKey = env.RESEND_API_KEY;
+  const recipient = env.BOOKING_NOTIFICATION_EMAIL;
+  const sender = env.BOOKING_NOTIFICATION_FROM;
+  const siteUrl = env.SITE_URL;
   if (!apiKey || !recipient || !sender || !siteUrl) {
     throw new Error('Booking notification is not configured');
   }

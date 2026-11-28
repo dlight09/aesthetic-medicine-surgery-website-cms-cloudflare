@@ -1,4 +1,4 @@
-import { getBookingMediaBucket, getSupabaseAdmin } from '@/lib/cms/supabase';
+import { getDatabase, parseJson, queryAll, queryFirst } from '@/lib/cms/db';
 import { getCmsActor } from '@/lib/cms/actor';
 
 export type BookingStatus = 'nouveau' | 'contacte' | 'planifie' | 'cloture';
@@ -26,36 +26,40 @@ export type BookingRequest = {
   updated_at: string;
 };
 
-export async function listBookingRequests() {
-  const { data, error } = await getSupabaseAdmin()
-    .from('booking_requests')
-    .select('id, full_name, email, phone, message, age, weight_kg, height_cm, has_medical_history, medical_history, previous_surgeries, daily_medications, smoking_status, intervention_category, desired_date, photo_paths, consent_at, status, created_at, updated_at')
-    .order('created_at', { ascending: false });
+type StoredBooking = Omit<BookingRequest, 'photo_paths' | 'has_medical_history'> & {
+  photo_paths: string;
+  has_medical_history: number | null;
+  [key: string]: unknown;
+};
 
-  if (error) throw error;
-  return (data ?? []) as BookingRequest[];
+function fromStored(item: StoredBooking): BookingRequest {
+  return {
+    ...item,
+    photo_paths: parseJson(item.photo_paths, []),
+    has_medical_history:
+      item.has_medical_history === null ? null : item.has_medical_history === 1,
+  };
+}
+
+export async function listBookingRequests() {
+  const rows = await queryAll<StoredBooking>(
+    'SELECT * FROM booking_requests ORDER BY created_at DESC',
+  );
+  return rows.map(fromStored);
 }
 
 export async function getBookingRequest(id: string) {
-  const { data, error } = await getSupabaseAdmin()
-    .from('booking_requests')
-    .select('id, full_name, email, phone, message, age, weight_kg, height_cm, has_medical_history, medical_history, previous_surgeries, daily_medications, smoking_status, intervention_category, desired_date, photo_paths, consent_at, status, created_at, updated_at')
-    .eq('id', id)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data as BookingRequest | null;
+  const row = await queryFirst<StoredBooking>(
+    'SELECT * FROM booking_requests WHERE id = ?',
+    id,
+  );
+  return row ? fromStored(row) : null;
 }
 
-export async function getBookingPhotoUrls(paths: string[]) {
-  if (!paths.length) return [];
-  const { data, error } = await getSupabaseAdmin()
-    .storage
-    .from(getBookingMediaBucket())
-    .createSignedUrls(paths, 60 * 15);
-
-  if (error) throw error;
-  return (data ?? []).map((item) => item.signedUrl).filter(Boolean);
+export async function getBookingPhotoUrls(paths: string[], bookingId: string) {
+  return paths.map((path) =>
+    `/api/cms/bookings/photo?bookingId=${encodeURIComponent(bookingId)}&path=${encodeURIComponent(path)}`,
+  );
 }
 
 export async function updateBookingStatus(
@@ -64,12 +68,28 @@ export async function updateBookingStatus(
   expectedUpdatedAt: string,
 ) {
   const actor = await getCmsActor(['admin', 'intake']);
-  const { data, error } = await getSupabaseAdmin().rpc('cms_update_booking_status', {
-    p_actor_id: actor.id,
-    p_booking_id: id,
-    p_status: status,
-    p_expected_updated_at: expectedUpdatedAt,
-  });
-  if (error) throw error;
-  return data as { status: BookingStatus; updated_at: string };
+  const current = await getBookingRequest(id);
+  if (!current) throw new Error('booking_request_not_found');
+  if (current.updated_at !== expectedUpdatedAt) throw new Error('booking_request_stale');
+  const now = new Date(Math.max(Date.now(), Date.parse(current.updated_at) + 1)).toISOString();
+  const database = getDatabase();
+  await database.batch([
+    database
+      .prepare(
+        `UPDATE booking_requests
+         SET status = ?, updated_by_actor_id = ?, updated_at = ?
+         WHERE id = ? AND updated_at = ?`,
+      )
+      .bind(status, actor.id, now, id, expectedUpdatedAt),
+    database
+      .prepare(
+        `INSERT INTO cms_audit_events (actor_id, action, entity_type, entity_id, metadata, created_at)
+         SELECT ?, 'update', 'booking_request', id, ?, ?
+         FROM booking_requests WHERE id = ? AND updated_at = ?`,
+      )
+      .bind(actor.id, JSON.stringify({ status }), now, id, now),
+  ]);
+  const updated = await getBookingRequest(id);
+  if (!updated || updated.updated_at !== now) throw new Error('booking_request_stale');
+  return { status: updated.status, updated_at: updated.updated_at };
 }

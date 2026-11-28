@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { env } from 'cloudflare:workers';
 
 const sessionName = 'cms_auth';
 const sessionMaxAgeSeconds = 60 * 60 * 24 * 7;
@@ -11,7 +12,7 @@ function signSession(expiresAt: number, secret: string) {
 }
 
 export function createCmsSession() {
-  const secret = import.meta.env.CMS_PASSWORD;
+  const secret = env.CMS_PASSWORD;
   if (!secret) throw new Error('CMS_PASSWORD is required');
 
   const expiresAt = Math.floor(Date.now() / 1000) + sessionMaxAgeSeconds;
@@ -22,7 +23,7 @@ export function createCmsSession() {
 }
 
 export function verifyCmsPassword(provided: string) {
-  const password = import.meta.env.CMS_PASSWORD;
+  const password = env.CMS_PASSWORD;
   if (!password || !provided) return false;
   const actual = createHash('sha256').update(provided).digest();
   const expected = createHash('sha256').update(password).digest();
@@ -30,7 +31,7 @@ export function verifyCmsPassword(provided: string) {
 }
 
 export function isCmsAuthed(context: CookieContext) {
-  const secret = import.meta.env.CMS_PASSWORD;
+  const secret = env.CMS_PASSWORD;
   const token = context.cookies.get(sessionName)?.value;
   if (!secret || !token) return false;
 

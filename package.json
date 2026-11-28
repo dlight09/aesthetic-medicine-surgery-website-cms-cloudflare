@@ -7,12 +7,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "deploy": "wrangler pages deploy ./dist",
+    "db:local": "wrangler d1 migrations apply aesthetic-medicine-cms-db --local",
+    "db:remote": "wrangler d1 migrations apply aesthetic-medicine-cms-db --remote",
     "format": "prettier --write .",
     "import:avant-apres:curated": "node --env-file=.env.local scripts/import-curated-avant-apres.mjs",
     "import:avant-apres:samples": "node --env-file=.env.local scripts/import-avant-apres-samples.mjs",
     "import:avant-apres:remaining": "node --env-file=.env.local scripts/import-remaining-avant-apres.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^12.6.13",
     "@supabase/supabase-js": "^2.49.1",
     "astro": "^5.3.0",
     "cookie": "^1.1.1",
@@ -23,13 +27,13 @@
     "@astrojs/check": "^0.9.2",
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/tailwind": "^6.0.0",
-    "@astrojs/vercel": "^8.0.0",
     "@types/markdown-it": "^14.1.2",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.3",
     "prettier": "^3.4.2",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "wrangler": "^4.169.0"
   },
   "overrides": {
     "chokidar": "^4.0.3",

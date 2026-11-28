@@ -8,6 +8,7 @@ import {
 } from '@/lib/cms/interventions';
 import { coerceBlocks } from '@/lib/cms/interventionBlocks';
 import { coerceSeoTemplateV2Data } from '@/lib/cms/interventionSeoTemplate';
+import { isJsonObject } from '@/lib/json';
 
 function isCategory(value: string): value is InterventionCategoryKey {
   return (interventionCategoryKeys as readonly string[]).includes(value);
@@ -34,7 +35,7 @@ export const PUT: APIRoute = async (context) => {
   if (!slug) return new Response('Missing slug', { status: 400 });
 
   const body = await context.request.json().catch(() => null);
-  if (!body || typeof body !== 'object') return new Response('Invalid payload', { status: 400 });
+  if (!isJsonObject(body)) return new Response('Invalid payload', { status: 400 });
 
   const status =
     body.status === 'publie' ? 'publie' : body.status === 'brouillon' ? 'brouillon' : undefined;

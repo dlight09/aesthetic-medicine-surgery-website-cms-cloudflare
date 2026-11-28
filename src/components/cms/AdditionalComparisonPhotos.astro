@@ -81,11 +81,16 @@ const { photos = [], manageCover = false } = Astro.props;
         remove.className = 'text-xs font-semibold text-rose-700 disabled:opacity-30';
         remove.disabled = manageCover && photos.length === 1;
         remove.addEventListener('click', () => { photos.splice(index, 1); render(); });
-        row.append(handle, img);
+        row.appendChild(handle);
+        row.appendChild(img);
         if (photo.media_mode === 'pair' && photo.afterUrl) {
-          const after = document.createElement('img'); after.src = photo.afterUrl; after.alt = 'Après'; after.className = 'h-20 w-28 rounded-lg object-contain'; row.append(after);
+          const after = document.createElement('img'); after.src = photo.afterUrl; after.alt = 'Après'; after.className = 'h-20 w-28 rounded-lg object-contain'; row.appendChild(after);
         }
-        row.append(label, up, down, remove); list.append(row);
+        row.appendChild(label);
+        row.appendChild(up);
+        row.appendChild(down);
+        row.appendChild(remove);
+        list.appendChild(row);
       });
     };
     input.addEventListener('change', async () => {
@@ -101,14 +106,17 @@ const { photos = [], manageCover = false } = Astro.props;
             throw new Error('Chaque photo doit être au format JPG, PNG ou WebP et ne pas dépasser 10 Mo.');
           }
           error.textContent = 'Téléversement en cours…';
+          const formData = new FormData();
+          formData.set('file', file);
+          formData.set('kind', 'comparison');
           const response = await fetch('/api/cms/avant-apres/upload-url', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fileName: file.name, kind: 'comparison', contentType: file.type, byteSize: file.size }),
+            method: 'POST', body: formData,
           });
           if (!response.ok) throw new Error('Erreur de téléversement. Réessayez.');
-          const data = await response.json();
-          const upload = await fetch(data.signedUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
-          if (!upload.ok) throw new Error('Erreur de téléversement. Réessayez.');
+          const data: unknown = await response.json();
+          if (!data || typeof data !== 'object' || !('path' in data) || typeof data.path !== 'string') {
+            throw new Error('La réponse de téléversement est invalide.');
+          }
           photos.push({ label: `Vue ${photos.length + 2}`, media_mode: 'comparison', before_path: data.path, after_path: data.path, beforeUrl: URL.createObjectURL(file), is_cover: false });
           render();
         }

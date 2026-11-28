@@ -166,19 +166,14 @@ const interventionsByCategory = interventionCategories.map((category) => ({
         try {
           setSubmittingDisabled(true);
           if (uploadStatus instanceof HTMLElement) uploadStatus.textContent = 'Upload en cours...';
+          const formData = new FormData();
+          formData.set('file', file);
+          formData.set('kind', 'comparison');
           const response = await fetch('/api/cms/avant-apres/upload-url', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fileName: file.name, kind: 'comparison', contentType: file.type, byteSize: file.size }),
+            method: 'POST', body: formData,
           });
           if (!response.ok) throw new Error('upload-url');
           const data = await response.json();
-          const uploadResponse = await fetch(data.signedUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': file.type },
-            body: file,
-          });
-          if (!uploadResponse.ok) throw new Error('upload');
           if (pathInput instanceof HTMLInputElement) pathInput.value = data.path;
           const preview = form.querySelector('[data-preview]');
           const placeholder = form.querySelector('[data-placeholder]');

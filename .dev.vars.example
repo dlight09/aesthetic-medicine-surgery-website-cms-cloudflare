@@ -1,0 +1,7 @@
+CMS_PASSWORD=replace-with-a-long-random-secret
+CMS_ACTOR_ID=replace-with-an-active-cms-actor-id
+SITE_URL=http://localhost:4321
+RESEND_API_KEY=
+BOOKING_NOTIFICATION_EMAIL=
+BOOKING_NOTIFICATION_FROM=
+BLOG_PREVIEW_SERIES_2=false

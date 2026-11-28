@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config';
+import { rm } from 'node:fs/promises';
 import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
-import vercel from '@astrojs/vercel';
+import cloudflare from '@astrojs/cloudflare';
 
 const site =
   process.env.SITE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:4321');
+  process.env.CF_PAGES_URL ??
+  'http://localhost:4321';
 
 const redirectPaths = new Set([
   '/consultation/',
@@ -16,9 +18,21 @@ const redirectPaths = new Set([
 export default defineConfig({
   site,
   output: 'server',
-  adapter: vercel(),
+  adapter: cloudflare({ imageService: 'compile' }),
+  session: { driver: 'memory' },
   integrations: [
     tailwind(),
+    {
+      name: 'exclude-review-media',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          await Promise.all([
+            rm(new URL('preview/', dir), { recursive: true, force: true }),
+            rm(new URL('images/beforeandafter/', dir), { recursive: true, force: true }),
+          ]);
+        },
+      },
+    },
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;

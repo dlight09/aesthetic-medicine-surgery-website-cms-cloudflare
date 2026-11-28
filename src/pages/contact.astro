@@ -316,33 +316,16 @@ const processSteps = [
       return;
     }
     const data = new FormData(form);
+    selectedPhotos.forEach((photo) => data.append('photos', photo, photo.name));
     submitButton!.disabled = true;
     setStatus('Enregistrement de votre demande…');
 
     try {
       const response = await fetch('/api/bookings/submit', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          fullName: data.get('fullName'), email: data.get('email'), phone: data.get('phone'), message: data.get('message'),
-          age: data.get('age'), weightKg: data.get('weightKg'), heightCm: data.get('heightCm'),
-          desiredDate: data.get('desiredDate'), medicalHistory: data.get('medicalHistory'),
-          dailyMedications: data.get('dailyMedications'), smokingStatus: data.get('smokingStatus'),
-          interventionCategory: data.get('interventionCategory'),
-          consent: data.get('consent') === 'on', website: data.get('website'),
-          photos: selectedPhotos.map(({ name, type, size }) => ({ name, type, size })),
-        }),
+        body: data,
       });
       if (!response.ok) throw new Error(await response.text());
-      const { uploads } = await response.json();
-
-      if (uploads.length) {
-        setStatus('Envoi sécurisé des photos…');
-        const results = await Promise.all(uploads.map((upload: { signedUrl: string }, index: number) => fetch(upload.signedUrl, {
-          method: 'PUT', headers: { 'content-type': selectedPhotos[index].type }, body: selectedPhotos[index],
-        })));
-        if (results.some((result) => !result.ok)) throw new Error('La demande est enregistrée, mais une ou plusieurs photos n’ont pas pu être envoyées. Contactez le cabinet si nécessaire.');
-      }
 
       form.reset();
       selectedPhotos = [];

@@ -78,19 +78,14 @@ const editorId = `additional-media-${crypto.randomUUID()}`;
       }
       status.textContent = 'Upload en cours...';
       try {
+        const formData = new FormData();
+        formData.set('file', file);
+        formData.set('kind', kind);
         const response = await fetch('/api/cms/avant-apres/upload-url', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileName: file.name, kind, contentType: file.type, byteSize: file.size }),
+          method: 'POST', body: formData,
         });
         if (!response.ok) throw new Error('upload-url');
         const data = await response.json();
-        const result = await fetch(data.signedUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': file.type },
-          body: file,
-        });
-        if (!result.ok) throw new Error('upload');
         sets[index][`${kind}_path`] = data.path;
         sets[index][`${kind}Url`] = URL.createObjectURL(file);
         sync();

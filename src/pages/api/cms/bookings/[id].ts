@@ -1,8 +1,11 @@
 import type { APIRoute } from 'astro';
 import { requireCmsAuth } from '@/lib/cms/auth';
 import { updateBookingStatus, type BookingStatus } from '@/lib/cms/bookings';
+import { isJsonObject } from '@/lib/json';
 
-const statuses: BookingStatus[] = ['nouveau', 'contacte', 'planifie', 'cloture'];
+function isBookingStatus(value: unknown): value is BookingStatus {
+  return value === 'nouveau' || value === 'contacte' || value === 'planifie' || value === 'cloture';
+}
 
 export const PUT: APIRoute = async (context) => {
   const auth = requireCmsAuth(context);
@@ -11,10 +14,9 @@ export const PUT: APIRoute = async (context) => {
   const id = context.params.id;
   if (!id) return new Response('Missing id', { status: 400 });
   const body = await context.request.json().catch(() => null);
-  const status = body?.status as BookingStatus;
-  const expectedUpdatedAt =
-    typeof body?.expected_updated_at === 'string' ? body.expected_updated_at : '';
-  if (!statuses.includes(status) || !expectedUpdatedAt) {
+  if (!isJsonObject(body)) return new Response('Invalid payload', { status: 400 });
+  const { status, expected_updated_at: expectedUpdatedAt } = body;
+  if (!isBookingStatus(status) || typeof expectedUpdatedAt !== 'string' || !expectedUpdatedAt) {
     return new Response('Invalid payload', { status: 400 });
   }
 

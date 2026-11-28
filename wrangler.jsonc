@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aesthetic-medicine-surgery-website-cms-cloudflare",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aesthetic-medicine-cms-db",
+      "database_id": "aeeb6961-f464-4b35-be3d-88bce0aa72ab",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "aesthetic-medicine-cms-media"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://aesthetic-medicine-surgery-website-cms-cloudflare.pages.dev"
+  }
+}

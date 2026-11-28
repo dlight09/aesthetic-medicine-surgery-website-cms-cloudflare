@@ -410,7 +410,8 @@ export const approvedBlogPreviewPosts: ApprovedBlogPost[] = [
 ].sort((a, b) => Date.parse(b.published_at ?? '') - Date.parse(a.published_at ?? ''));
 
 export const useApprovedBlogPreview =
-  import.meta.env.BLOG_PREVIEW_SERIES_2 === 'true' || import.meta.env.VERCEL_ENV === 'preview';
+  env.BLOG_PREVIEW_SERIES_2 === 'true' ||
+  (Boolean(env.CF_PAGES_BRANCH) && env.CF_PAGES_BRANCH !== 'main');
 
 export function getApprovedBlogPreviewPost(slug: string) {
   return approvedBlogPreviewPosts.find((item) => item.slug === slug) ?? null;
@@ -419,3 +420,4 @@ export function getApprovedBlogPreviewPost(slug: string) {
 export function getApprovedBlogPreviewInterventionSlugs(slug: string) {
   return getApprovedBlogPreviewPost(slug)?.interventionSlugs ?? [];
 }
+import { env } from 'cloudflare:workers';

@@ -31,14 +31,17 @@ const { src = '', alt = '', purpose } = Astro.props as { src?: string; alt?: str
       fileInput.disabled = true;
       status.textContent = 'Téléversement en cours…';
       try {
+        const uploadData = new FormData();
+        uploadData.set('file', file);
+        uploadData.set('purpose', root.dataset.purpose ?? 'interventions');
         const response = await fetch('/api/cms/media/upload-url', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileName: file.name, contentType: file.type, byteSize: file.size, purpose: root.dataset.purpose }),
+          method: 'POST', body: uploadData,
         });
         if (!response.ok) throw new Error('upload');
-        const data = await response.json();
-        const upload = await fetch(data.signedUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
-        if (!upload.ok) throw new Error('upload');
+        const data: unknown = await response.json();
+        if (!data || typeof data !== 'object' || !('publicUrl' in data) || typeof data.publicUrl !== 'string') {
+          throw new Error('Invalid upload response');
+        }
         url.value = data.publicUrl; changed.value = 'true';
         preview.src = URL.createObjectURL(file); preview.classList.remove('hidden');
         status.textContent = 'Photo prête. Enregistrez pour appliquer.';

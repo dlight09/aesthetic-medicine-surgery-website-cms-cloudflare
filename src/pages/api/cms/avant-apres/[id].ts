@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { requireCmsAuth } from '@/lib/cms/auth';
+import { isJsonObject } from '@/lib/json';
 import {
   deleteAvantApresCase,
   getCmsAvantApresCase,
@@ -36,7 +37,7 @@ export const PUT: APIRoute = async (context) => {
   if (!id) return new Response('Missing id', { status: 400 });
 
   const body = await context.request.json().catch(() => null);
-  if (!body || typeof body !== 'object') {
+  if (!isJsonObject(body)) {
     return new Response('Invalid payload', { status: 400 });
   }
 
@@ -73,7 +74,7 @@ export const PUT: APIRoute = async (context) => {
     featured: typeof body.featured === 'boolean' ? body.featured : undefined,
     patient_context:
       'patient_context' in body
-        ? body.patient_context && typeof body.patient_context === 'object'
+        ? isJsonObject(body.patient_context)
           ? {
               patient_sex: parseOptionalString(body.patient_context.patient_sex),
               patient_age: parseOptionalNumber(body.patient_context.patient_age),

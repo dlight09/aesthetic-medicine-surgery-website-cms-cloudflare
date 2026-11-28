@@ -4,6 +4,7 @@ import { interventionCategoryKeys, type InterventionCategoryKey } from '@/lib/in
 import { createIntervention, listCmsInterventions } from '@/lib/cms/interventions';
 import { defaultInterventionMarkdownTemplate } from '@/lib/cms/interventionTemplate';
 import { coerceBlocks, defaultInterventionBlocks } from '@/lib/cms/interventionBlocks';
+import { isJsonObject } from '@/lib/json';
 import {
   coerceSeoTemplateV2Data,
   type InterventionTemplateKind,
@@ -41,7 +42,7 @@ export const POST: APIRoute = async (context) => {
   if (auth) return auth;
 
   const body = await context.request.json().catch(() => null);
-  if (!body || typeof body !== 'object') return new Response('Invalid payload', { status: 400 });
+  if (!isJsonObject(body)) return new Response('Invalid payload', { status: 400 });
 
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   const description = typeof body.description === 'string' ? body.description.trim() : '';
@@ -71,7 +72,7 @@ export const POST: APIRoute = async (context) => {
     typeof body.hero_image_src === 'string' ? body.hero_image_src.trim() || null : null;
   const hero_image_alt =
     typeof body.hero_image_alt === 'string' ? body.hero_image_alt.trim() || null : null;
-  const seo_page_data = coerceSeoTemplateV2Data((body as any).seo_page_data, {
+  const seo_page_data = coerceSeoTemplateV2Data(body.seo_page_data, {
     hero_image_src,
     hero_image_alt,
   });

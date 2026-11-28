@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { requireCmsAuth } from '@/lib/cms/auth';
+import { isJsonObject } from '@/lib/json';
 import { seoInterventionPages } from '@/lib/interventions/seoPages';
 import { interventionCategories, type InterventionCategoryKey } from '@/lib/interventions';
 import {
@@ -39,8 +40,8 @@ export const POST: APIRoute = async (context) => {
   const auth = requireCmsAuth(context);
   if (auth) return auth;
 
-  const body = await context.request.json().catch(() => ({}));
-  const publish = body?.publish !== false;
+  const body = await context.request.json().catch(() => null);
+  const publish = !isJsonObject(body) || body.publish !== false;
 
   const report: {
     created: string[];

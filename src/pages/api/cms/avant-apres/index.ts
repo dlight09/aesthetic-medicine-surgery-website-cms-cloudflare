@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireCmsAuth } from '@/lib/cms/auth';
 import { createAvantApresCase, listCmsAvantApresCases } from '@/lib/cms/avantApres';
+import { isJsonObject } from '@/lib/json';
 
 function parseOptionalString(value: unknown) {
   return typeof value === 'string' ? value : null;
@@ -25,7 +26,7 @@ export const POST: APIRoute = async (context) => {
   if (auth) return auth;
 
   const body = await context.request.json().catch(() => null);
-  if (!body || typeof body !== 'object') {
+  if (!isJsonObject(body)) {
     return new Response('Invalid payload', { status: 400 });
   }
 
@@ -54,7 +55,7 @@ export const POST: APIRoute = async (context) => {
     return new Response('An intervention is required', { status: 400 });
   }
 
-  const payload = {
+  const payload: Parameters<typeof createAvantApresCase>[0] = {
     title,
     description: parseOptionalString(body.description),
     intervention_category: interventionCategory,
@@ -72,7 +73,7 @@ export const POST: APIRoute = async (context) => {
     result_overview: parseOptionalString(body.result_overview),
     featured: typeof body.featured === 'boolean' ? body.featured : undefined,
     patient_context:
-      body.patient_context && typeof body.patient_context === 'object'
+      isJsonObject(body.patient_context)
         ? {
             patient_sex: parseOptionalString(body.patient_context.patient_sex),
             patient_age: parseOptionalNumber(body.patient_context.patient_age),

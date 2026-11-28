@@ -8,7 +8,7 @@ const { id } = Astro.params;
 if (!isCmsAuthed(Astro)) return Astro.redirect('/cms/login');
 const booking = id ? await getBookingRequest(id) : null;
 if (!booking) return Astro.redirect('/cms/bookings');
-const photoUrls = await getBookingPhotoUrls(booking.photo_paths);
+const photoUrls = await getBookingPhotoUrls(booking.photo_paths, booking.id);
 const formatDate = (value: string) => new Intl.DateTimeFormat('fr-TN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const formatPreferredDate = (value: string) => new Intl.DateTimeFormat('fr-TN', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
 const interventionLabel = booking.intervention_category
@@ -125,6 +125,8 @@ const interventionLabel = booking.intervention_category
 </CmsLayout>
 
 <script>
+  import { isJsonObject } from '@/lib/json';
+
   const select = document.querySelector('#booking-status');
   const message = document.querySelector('#booking-status-message');
   if (select instanceof HTMLSelectElement) {
@@ -143,6 +145,9 @@ const interventionLabel = booking.intervention_category
         });
         if (!response.ok) throw new Error(await response.text());
         const updated = await response.json();
+        if (!isJsonObject(updated) || typeof updated.updated_at !== 'string' || typeof updated.status !== 'string') {
+          throw new Error('Invalid booking response');
+        }
         select.dataset.updatedAt = updated.updated_at;
         select.dataset.previous = updated.status;
         if (message) message.textContent = 'Statut mis à jour.';
